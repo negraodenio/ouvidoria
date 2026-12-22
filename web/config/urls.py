@@ -3,6 +3,7 @@ from django.urls import path
 
 from automacao import views as views_automacao
 from denuncias import views as views_denuncias
+from geointeligencia import views as views_geo
 from ia import views as views_ia
 from manifestacoes import views_api, views_api_interna, views_externo, views_painel, views_portal
 from migracao import views as views_migracao
@@ -38,6 +39,7 @@ urlpatterns = [
     path("painel/denuncias", views_denuncias.painel_denuncias, name="painel_denuncias"),
     path("painel/fluxo", views_denuncias.painel_fluxo, name="painel_fluxo"),
     path("painel/automacao", views_automacao.painel_automacao, name="painel_automacao"),
+    path("painel/geo-inteligencia", views_geo.painel_geo_inteligencia, name="painel_geo_inteligencia"),
     path("painel/migracao", views_migracao.painel_migracao, name="painel_migracao"),
     path(
         "painel/migracao/lotes/<int:lote_id>/recusadas",
@@ -136,6 +138,16 @@ urlpatterns = [
         name="api_public_geo_reverso",
     ),
     path(
+        "api/public/<slug:slug>/chamados-proximos",
+        views_geo.api_public_chamados_proximos,
+        name="api_public_chamados_proximos",
+    ),
+    path(
+        "api/public/<slug:slug>/triagem-multimodal",
+        views_geo.api_public_triagem_multimodal,
+        name="api_public_triagem_multimodal",
+    ),
+    path(
         "api/public/<slug:slug>/pesquisa/<str:token>",
         views_notificacoes.api_public_pesquisa,
         name="api_public_pesquisa",
@@ -158,4 +170,5 @@ urlpatterns = [
         name="portal_pesquisa_satisfacao",
     ),
     path("<slug:slug>/carta", views_portal.carta_servicos, name="portal_carta_servicos"),
+    path("<slug:slug>/mapa", views_geo.portal_mapa_transparencia, name="portal_mapa_transparencia"),
 ]

@@ -176,6 +176,17 @@ def construir_contexto_painel(ctx_ator: dict, pagina_ativa: str = "fila") -> dic
                 "contagem": 0,
             }
         )
+    if any(
+        pode_executar(p, "visualizar_relatorios") or pode_executar(p, "responder_cidadao") for p in papeis
+    ):
+        menu_painel.append(
+            {
+                "href": reverse("painel_geo_inteligencia"),
+                "texto": "Geo-inteligência e ROI",
+                "ativo": pagina_ativa == "geo",
+                "contagem": 0,
+            }
+        )
     if any(pode_executar(p, "visualizar_auditoria") for p in papeis):
         menu_painel.append(
             {

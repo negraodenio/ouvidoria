@@ -268,6 +268,12 @@ def painel_inicio(request):
             {"href": "/painel/denuncias", "texto": "Denúncias e integridade", "ativo": False, "contagem": 0},
             {"href": "/painel/fluxo", "texto": "Fluxo BPMN", "ativo": False, "contagem": 0},
             {"href": "/painel/automacao", "texto": "Automação", "ativo": False, "contagem": 0},
+            {
+                "href": "/painel/geo-inteligencia",
+                "texto": "Geo-inteligência e ROI",
+                "ativo": False,
+                "contagem": 0,
+            },
             {"href": "/painel/migracao", "texto": "Migração e LGPD", "ativo": False, "contagem": 0},
         ],
     }

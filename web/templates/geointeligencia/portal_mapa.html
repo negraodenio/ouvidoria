@@ -1,0 +1,68 @@
+{% extends "base_portal.html" %}
+{% block titulo %}Mapa de resultados · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="space-y-8">
+  <section class="rounded-componente border border-borda/35 bg-fundo p-6 shadow-sm space-y-3">
+    <h1 class="text-2xl font-bold text-marca-escura">O que foi resolvido no seu bairro</h1>
+    <p class="text-sm text-texto-suave">
+      Mapa público anonimizado com as demandas urbanas georreferenciadas (denúncias sigilosas e dados pessoais nunca são exibidos).
+    </p>
+    <div class="grid gap-4 sm:grid-cols-3 pt-2">
+      <div class="rounded-componente border border-borda/30 bg-fundo-suave p-4">
+        <p class="text-xs font-semibold uppercase text-texto-suave">Pontos públicos</p>
+        <p class="mt-1 text-2xl font-bold text-marca-escura">{{ mapa.total_pontos }}</p>
+      </div>
+      <div class="rounded-componente border border-borda/30 bg-fundo-suave p-4">
+        <p class="text-xs font-semibold uppercase text-texto-suave">Resolvidos</p>
+        <p class="mt-1 text-2xl font-bold text-sucesso">{{ mapa.resolvidas }}</p>
+      </div>
+      <div class="rounded-componente border border-borda/30 bg-fundo-suave p-4">
+        <p class="text-xs font-semibold uppercase text-texto-suave">Bairros / agrupamentos</p>
+        <p class="mt-1 text-2xl font-bold text-texto">{{ mapa.clusters|length }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-clusters-pub" class="rounded-componente border border-borda/35 bg-fundo p-6 shadow-sm space-y-3">
+    <h2 id="t-clusters-pub" class="text-lg font-semibold text-marca-escura">Concentração por bairro</h2>
+    {% if mapa.clusters %}
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-sm">
+        {% for c in mapa.clusters %}
+          <li class="rounded-componente border border-borda/30 bg-fundo-suave p-4">
+            <p class="font-semibold text-texto">{{ c.regiao_nome }}</p>
+            <p class="text-xs text-texto-suave">{{ c.assunto_principal }}</p>
+            <p class="mt-1 text-xs font-medium text-marca-escura">{{ c.total }} registro(s) · {{ c.apoios }} apoio(s)</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {% include "componentes/estado_vazio.html" with titulo="Nenhum ponto público disponível" texto="Conforme os cidadãos autorizam localização em demandas públicas, o resumo por bairro aparece aqui." %}
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="t-evidencias-pub" class="rounded-componente border border-borda/35 bg-fundo p-6 shadow-sm space-y-3">
+    <h2 id="t-evidencias-pub" class="text-lg font-semibold text-marca-escura">Carteira de Impacto (Antes e Depois)</h2>
+    {% if evidencias %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% for ev in evidencias %}
+          <article class="rounded-componente border border-borda/30 bg-fundo-suave p-4 space-y-2 text-sm">
+            <p class="font-semibold text-texto">{{ ev.assunto }} · {{ ev.regiao }}</p>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded bg-fundo p-2">
+                <p class="font-semibold text-texto-suave">Antes</p>
+                {% for a in ev.antes %}<p>{{ a.descricao|default:a.nome_original }}</p>{% empty %}<p class="text-texto-suave">—</p>{% endfor %}
+              </div>
+              <div class="rounded bg-fundo p-2">
+                <p class="font-semibold text-sucesso">Depois</p>
+                {% for d in ev.depois %}<p>{{ d.descricao|default:d.nome_original }}</p>{% empty %}<p class="text-texto-suave">—</p>{% endfor %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include "componentes/estado_vazio.html" with titulo="Nenhuma evidência publicada ainda" texto="Quando as equipes concluem reparos com fotos antes e depois, os resultados aparecem aqui." %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

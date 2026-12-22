@@ -54,6 +54,11 @@ def construir_contexto_portal(orgao: Orgao, pagina_ativa: str = "") -> dict:
             "href": url_carta,
             "ativo": pagina_ativa == "carta",
         },
+        {
+            "texto": "Mapa do bairro",
+            "href": reverse("portal_mapa_transparencia", kwargs={"slug": orgao.slug}),
+            "ativo": pagina_ativa == "mapa",
+        },
     ]
 
     orgao_visivel = {

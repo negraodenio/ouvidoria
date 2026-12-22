@@ -35,6 +35,28 @@ Tokens de uso único e validade temporária para resposta de entes externos sem 
 | `orgao_id` | `bigint` | Sim | Identificador do órgão para isolamento multi-órgão por RLS. |
 | `encaminhamento_id` | `bigint` | Sim | Encaminhamento vinculado ao link seguro externo. |
 
+### `alertas_crise_territorial`
+
+Alertas preventivos por concentração geográfica de ocorrências.
+
+| Coluna | Tipo | Obrigatório | Definição |
+| --- | --- | --- | --- |
+| `id` | `bigint` | Sim | Identificador único do alerta preventivo de crise territorial. |
+| `titulo` | `character varying(160)` | Sim | Título resumido do alerta exibido no painel executivo. |
+| `centro_lat` | `numeric(9,6)` | Sim | Latitude central do foco geográfico detectado. |
+| `centro_lng` | `numeric(9,6)` | Sim | Longitude central do foco geográfico detectado. |
+| `raio_metros` | `integer` | Sim | Raio em metros utilizado na detecção da concentração. |
+| `ocorrencias` | `integer` | Sim | Quantidade de manifestações públicas agrupadas na janela do alerta. |
+| `criticidade` | `character varying(15)` | Sim | Nível de criticidade do alerta (atencao, alta ou critica). |
+| `situacao` | `character varying(15)` | Sim | Situação operacional do alerta (aberto, reconhecido ou encerrado). |
+| `reconhecido_em` | `timestamp with time zone` | Não | Data e hora do reconhecimento do alerta. |
+| `criado_em` | `timestamp with time zone` | Sim | Data e hora de abertura automática do alerta. |
+| `atualizado_em` | `timestamp with time zone` | Sim | Data e hora da última atualização da contagem do alerta. |
+| `assunto_id` | `bigint` | Não | Assunto predominante do pico detectado. |
+| `orgao_id` | `bigint` | Sim | Identificador do órgão dono deste alerta. |
+| `reconhecido_por_id` | `bigint` | Não | Servidor responsável por reconhecer o alerta de crise. |
+| `regiao_id` | `bigint` | Não | Região administrativa afetada pelo pico de ocorrências, quando identificada. |
+
 ### `alertas_prazo`
 
 Alertas de vencimento de prazo emitidos para ouvidor e setores.
@@ -84,6 +106,22 @@ Anexos sigilosos juntados pela comissão nas apurações de denúncias.
 | `autor_id` | `bigint` | Sim | Membro da comissão responsável pela juntada do documento. |
 | `orgao_id` | `bigint` | Sim | Identificador do órgão para isolamento multi-órgão por RLS. |
 | `apuracao_id` | `bigint` | Sim | Apuração de denúncia à qual o documento pertence. |
+
+### `apoios_geograficos`
+
+Apoios em 1 clique para reduzir chamados duplicados por proximidade.
+
+| Coluna | Tipo | Obrigatório | Definição |
+| --- | --- | --- | --- |
+| `id` | `bigint` | Sim | Identificador único do apoio georreferenciado. |
+| `email_contato` | `character varying(254)` | Sim | E-mail opcional para aviso quando a demanda for resolvida. |
+| `telefone_contato` | `character varying(25)` | Sim | Telefone opcional para acompanhamento da resolução. |
+| `local_lat` | `numeric(9,6)` | Não | Latitude aproximada informada no momento do apoio. |
+| `local_lng` | `numeric(9,6)` | Não | Longitude aproximada informada no momento do apoio. |
+| `observacao` | `character varying(240)` | Sim | Observação curta opcional deixada pelo apoiador. |
+| `criado_em` | `timestamp with time zone` | Sim | Data e hora do registro do apoio. |
+| `manifestacao_id` | `bigint` | Sim | Manifestação pública apoiada pelo cidadão. |
+| `orgao_id` | `bigint` | Sim | Identificador do órgão para isolamento multi-órgão por RLS. |
 
 ### `apuracoes_denuncia`
 
@@ -156,6 +194,23 @@ Estado de bloqueio temporário de contas após tentativas erradas seguidas.
 | `falhas_consecutivas` | `smallint` | Sim | Quantidade de tentativas inválidas consecutivas desde o último sucesso. |
 | `ultima_falha_em` | `timestamp with time zone` | Não | Data e hora da última tentativa de autenticação malsucedida. |
 | `bloqueado_ate` | `timestamp with time zone` | Não | Data e hora até quando novas tentativas de login ficam bloqueadas. |
+
+### `boletins_executivos`
+
+Boletins executivos semanais gerados automaticamente para gestores.
+
+| Coluna | Tipo | Obrigatório | Definição |
+| --- | --- | --- | --- |
+| `id` | `bigint` | Sim | Identificador único do boletim executivo semanal. |
+| `periodo_inicio` | `date` | Sim | Data inicial coberta pelo boletim executivo. |
+| `periodo_fim` | `date` | Sim | Data final coberta pelo boletim executivo. |
+| `titulo` | `character varying(160)` | Sim | Título descritivo do boletim semanal. |
+| `resumo_texto` | `text` | Sim | Texto consolidado pronto para envio por e-mail ou WhatsApp. |
+| `total_abertas_periodo` | `integer` | Sim | Quantidade de manifestações abertas no período analisado. |
+| `resolvidas_periodo` | `integer` | Sim | Quantidade de manifestações respondidas no período analisado. |
+| `gargalos_vencendo` | `integer` | Sim | Quantidade de demandas ativas com prazo vencido ou próximo do vencimento. |
+| `criado_em` | `timestamp with time zone` | Sim | Data e hora de geração do boletim executivo. |
+| `orgao_id` | `bigint` | Sim | Identificador do órgão dono deste boletim. |
 
 ### `ciencias_manifestacao`
 
@@ -263,6 +318,22 @@ Endereços normalizados obtidos por busca-ou-cria via API de CEP.
 | `lat` | `numeric(9,6)` | Não | Latitude geográfica em graus decimais (WGS84). |
 | `lng` | `numeric(9,6)` | Não | Longitude geográfica em graus decimais (WGS84). |
 | `bairro_id` | `bigint` | Sim | Identificador do bairro ao qual o endereço pertence. |
+
+### `evidencias_resolucao`
+
+Evidências antes e depois para comprovação de resultado ao cidadão.
+
+| Coluna | Tipo | Obrigatório | Definição |
+| --- | --- | --- | --- |
+| `id` | `bigint` | Sim | Identificador único da evidência de resolução. |
+| `tipo_etapa` | `character varying(10)` | Sim | Etapa da evidência (antes ou depois da intervenção). |
+| `nome_original` | `character varying(255)` | Sim | Nome original do arquivo de evidência. |
+| `storage_path` | `character varying(500)` | Sim | Caminho lógico do arquivo no armazenamento privado. |
+| `descricao` | `character varying(240)` | Sim | Legenda curta explicando o estado registrado na evidência. |
+| `publica` | `boolean` | Sim | Indica se a evidência pode aparecer no mapa público (proibido para denúncias). |
+| `criado_em` | `timestamp with time zone` | Sim | Data e hora de registro da evidência. |
+| `manifestacao_id` | `bigint` | Sim | Manifestação vinculada à evidência de antes ou depois. |
+| `orgao_id` | `bigint` | Sim | Identificador do órgão dono da evidência. |
 
 ### `execucoes_regras`
 
@@ -745,6 +816,20 @@ Respostas intermediárias e conclusivas emitidas ao cidadão pela ouvidoria.
 | `autor_pessoa_id` | `bigint` | Sim | Pessoa da ouvidoria que assinou e emitiu a resposta. |
 | `manifestacao_id` | `bigint` | Sim | Manifestação à qual a resposta pertence. |
 | `orgao_id` | `bigint` | Sim | Identificador do órgão para isolamento multi-órgão por RLS. |
+
+### `rotas_regionais`
+
+Mapeamento de regiões administrativas e assuntos para roteamento automático.
+
+| Coluna | Tipo | Obrigatório | Definição |
+| --- | --- | --- | --- |
+| `id` | `bigint` | Sim | Identificador único da rota regional. |
+| `ativa` | `boolean` | Sim | Indica se a rota regional está ativa para novos registros. |
+| `criado_em` | `timestamp with time zone` | Sim | Data e hora de cadastro da rota regional. |
+| `assunto_id` | `bigint` | Não | Assunto opcional que restringe a rota regional. |
+| `orgao_id` | `bigint` | Sim | Identificador do órgão dono desta rota regional. |
+| `regiao_id` | `bigint` | Sim | Região administrativa cujo polígono aciona o roteamento. |
+| `unidade_id` | `bigint` | Sim | Unidade ou subprefeitura destinatária automática. |
 
 ### `sequencias_protocolo`
 

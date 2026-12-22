@@ -113,6 +113,26 @@
       {% endif %}
     </section>
   {% endif %}
+  {% if carteira_impacto %}
+    <section class="rounded-componente border border-borda/35 bg-fundo p-6 shadow-sm space-y-2">
+      <h3 class="text-base font-semibold text-marca-escura">Carteira de impacto</h3>
+      <p class="text-sm text-texto-suave">
+        Sua voz gerou resultado: <strong>{{ carteira_impacto.total_cidadaos_impactados }}</strong> cidadão(s) acompanhando esta demanda.
+      </p>
+      {% if carteira_impacto.antes or carteira_impacto.depois %}
+        <div class="grid gap-3 sm:grid-cols-2 text-xs pt-2">
+          <div class="rounded-componente border border-borda/30 bg-fundo-suave p-3">
+            <p class="font-semibold text-texto-suave">Antes</p>
+            {% for a in carteira_impacto.antes %}<p>{{ a.descricao|default:a.nome_original }}</p>{% empty %}<p class="text-texto-suave">—</p>{% endfor %}
+          </div>
+          <div class="rounded-componente border border-borda/30 bg-fundo-suave p-3">
+            <p class="font-semibold text-sucesso">Depois</p>
+            {% for d in carteira_impacto.depois %}<p>{{ d.descricao|default:d.nome_original }}</p>{% empty %}<p class="text-texto-suave">—</p>{% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
   {% if resultado %}
     <section class="rounded-componente border border-borda bg-fundo p-6 shadow-sm space-y-3">
       <h3 class="text-base font-semibold text-marca-escura">Reiterar manifestação (1 clique)</h3>

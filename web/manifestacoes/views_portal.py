@@ -325,6 +325,9 @@ def consultar_manifestacao(request, slug: str):
                 initial={"protocolo": protocolo, "codigo_acesso": codigo_acesso}
             )
 
+        from geointeligencia.servicos import obter_carteira_impacto_manifestacao
+
+        carteira_impacto = obter_carteira_impacto_manifestacao(orgao, manif)
         return render(
             request,
             "manifestacoes/consultar.html",
@@ -332,6 +335,7 @@ def consultar_manifestacao(request, slug: str):
                 **contexto_portal,
                 "form": form,
                 "resultado": consulta,
+                "carteira_impacto": carteira_impacto,
                 "protocolo_consulta": protocolo,
                 "codigo_consulta": codigo_acesso,
                 "reiteracao_msg": reiteracao_msg,

@@ -129,6 +129,11 @@ def registrar_manifestacao(
             )
 
         protocolo = _gerar_protocolo_atomico(orgao.id, hoje.year)
+        if regiao is None and local_lat is not None and local_lng is not None:
+            from geointeligencia.servicos import identificar_regiao_por_coordenada
+
+            regiao = identificar_regiao_por_coordenada(orgao, local_lat, local_lng)
+
         manifestacao = Manifestacao.todos_orgaos.create(
             orgao=orgao,
             protocolo=protocolo,
@@ -192,8 +197,10 @@ def registrar_manifestacao(
             )
 
         from automacao.servicos import executar_regras_gatilho
+        from geointeligencia.servicos import aplicar_geo_inteligencia_registro
         from manifestacoes.servicos_tramitacao import processar_encaminhamento_automatico_entrada
 
+        aplicar_geo_inteligencia_registro(orgao, manifestacao)
         processar_encaminhamento_automatico_entrada(orgao, manifestacao)
         executar_regras_gatilho(orgao, "registro", manifestacao)
 

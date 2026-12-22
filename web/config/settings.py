@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "ia",
     "denuncias",
     "automacao",
+    "geointeligencia",
 ]
 
 MIDDLEWARE = [

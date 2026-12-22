@@ -1,5 +1,6 @@
 """Configuração do VOX.ia. Valores sensíveis vêm de variáveis de ambiente (ver .env.example)."""
 
+import os
 import sys
 from pathlib import Path
 
@@ -24,8 +25,13 @@ if not SECRET_KEY:
         SECRET_KEY = "inseguro-apenas-para-desenvolvimento-e-testes"
     else:
         raise ImproperlyConfigured("Defina SECRET_KEY no ambiente (produção nunca usa chave padrão).")
-ALLOWED_HOSTS = env("ALLOWED_HOSTS")
-CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
+ALLOWED_HOSTS = list(env("ALLOWED_HOSTS"))
+CSRF_TRUSTED_ORIGINS = list(env("CSRF_TRUSTED_ORIGINS"))
+if os.environ.get("VERCEL"):
+    if ".vercel.app" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(".vercel.app")
+    if "https://*.vercel.app" not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append("https://*.vercel.app")
 APP_VERSION = env("APP_VERSION")
 
 INSTALLED_APPS = [
@@ -105,9 +111,16 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+_MANIFEST_ESTATICO = STATIC_ROOT / "staticfiles.json"
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},  # Supabase Storage (S3) na E2
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+            if _MANIFEST_ESTATICO.exists() or not os.environ.get("VERCEL")
+            else "django.contrib.staticfiles.storage.StaticFilesStorage"
+        )
+    },
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

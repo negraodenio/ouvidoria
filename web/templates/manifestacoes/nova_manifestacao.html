@@ -4,6 +4,7 @@
 <div
   x-data="{
     tipo: '{{ tipo_inicial|escapejs }}',
+    assunto: '{{ assunto_inicial|escapejs }}',
     identificacao: '{{ identificacao_inicial|escapejs }}',
     tipoPessoa: '{{ form.tipo_pessoa.value|default:'fisica'|escapejs }}',
     geoMsg: '',
@@ -48,6 +49,7 @@
   }"
   @change="
     if ($event.target.name === 'tipo') tipo = $event.target.value;
+    if ($event.target.name === 'assunto') assunto = $event.target.value;
     if ($event.target.name === 'identificacao') identificacao = $event.target.value;
     if ($event.target.name === 'tipo_pessoa') tipoPessoa = $event.target.value;
   "
@@ -149,8 +151,24 @@
 
       {% if campos_dinamicos %}
         <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {% for campo in campos_dinamicos %}
-            {% include "componentes/campo.html" with campo=campo %}
+          {% for item in campos_dinamicos %}
+            {% if item.condicao_assunto_id and item.condicao_tipo %}
+              <div x-show="assunto === '{{ item.condicao_assunto_id|escapejs }}' && tipo === '{{ item.condicao_tipo|escapejs }}'" x-cloak>
+                {% include "componentes/campo.html" with campo=item.campo %}
+              </div>
+            {% elif item.condicao_assunto_id %}
+              <div x-show="assunto === '{{ item.condicao_assunto_id|escapejs }}'" x-cloak>
+                {% include "componentes/campo.html" with campo=item.campo %}
+              </div>
+            {% elif item.condicao_tipo %}
+              <div x-show="tipo === '{{ item.condicao_tipo|escapejs }}'" x-cloak>
+                {% include "componentes/campo.html" with campo=item.campo %}
+              </div>
+            {% else %}
+              <div>
+                {% include "componentes/campo.html" with campo=item.campo %}
+              </div>
+            {% endif %}
           {% endfor %}
         </div>
       {% endif %}

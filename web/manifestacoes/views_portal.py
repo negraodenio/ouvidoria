@@ -2,6 +2,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from manifestacoes.forms import (
@@ -61,7 +62,14 @@ def _contexto_formulario_nova(orgao, contexto_portal: dict, form, *, erro: str =
         {"valor": valor, "rotulo": rotulo, "definicao": DEFINICOES_LEGAIS_TIPOS[valor]}
         for valor, rotulo in TipoManifestacao.choices
     ]
-    campos_dinamicos = [form[nome] for nome in form.campos_dinamicos_chaves]
+    campos_dinamicos = [
+        {
+            "campo": form[meta["nome"]],
+            "condicao_assunto_id": meta["condicao_assunto_id"],
+            "condicao_tipo": meta["condicao_tipo"],
+        }
+        for meta in form.campos_dinamicos_meta
+    ]
     return {
         **contexto_portal,
         "form": form,
@@ -71,6 +79,7 @@ def _contexto_formulario_nova(orgao, contexto_portal: dict, form, *, erro: str =
         "campos_dinamicos": campos_dinamicos,
         "tipo_lai": tipo_lai,
         "tipo_inicial": form.initial.get("tipo") or "",
+        "assunto_inicial": str(form.data.get("assunto", "")) if form.is_bound else "",
         "identificacao_inicial": form.data.get("identificacao", "") if form.is_bound else "",
     }
 
@@ -242,7 +251,7 @@ def confirmacao_manifestacao(request, slug: str):
 def _montar_eventos_timeline(tramites) -> list[dict]:
     return [
         {
-            "data": tramite.criado_em.strftime("%d/%m/%Y %H:%M"),
+            "data": timezone.localtime(tramite.criado_em).strftime("%d/%m/%Y %H:%M"),
             "titulo": tramite.get_evento_display(),
             "texto": tramite.texto,
             "autor": "Cidadão" if "complementacao" in tramite.evento else "Ouvidoria",

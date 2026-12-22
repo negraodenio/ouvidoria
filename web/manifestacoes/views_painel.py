@@ -2,6 +2,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from manifestacoes.forms_painel import (
@@ -333,7 +334,7 @@ def painel_detalhe(request, manifestacao_id: int):
         )
         eventos = [
             {
-                "data": t.criado_em.strftime("%d/%m/%Y %H:%M"),
+                "data": timezone.localtime(t.criado_em).strftime("%d/%m/%Y %H:%M"),
                 "titulo": t.get_evento_display(),
                 "texto": t.texto,
                 "autor": t.autor_pessoa.nome if t.autor_pessoa_id else "Cidadão / Sistema",
@@ -369,7 +370,7 @@ def painel_detalhe(request, manifestacao_id: int):
                     if m.para_pessoa_id
                     else (m.para_unidade.nome if m.para_unidade_id else "Equipe")
                 ),
-                "data": m.criado_em.strftime("%d/%m %H:%M"),
+                "data": timezone.localtime(m.criado_em).strftime("%d/%m %H:%M"),
                 "lida": m.lida_em is not None,
                 "minha": m.de_pessoa_id == pessoa.id,
                 "texto": m.texto,

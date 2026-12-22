@@ -97,18 +97,26 @@ class FormularioNovaManifestacao(forms.Form):
 
         # Campos dinâmicos configurados pelo órgão em E1 (RF-ADM-01)
         self.campos_dinamicos_chaves: list[str] = []
+        self.campos_dinamicos_meta: list[dict[str, str]] = []
         campos_cfg = (
-            CampoFormulario.todos_orgaos.filter(orgao=orgao, ativo=True)
+            CampoFormulario.todos_orgaos.filter(orgao=orgao, ativo=True, campo_legal_fixo=False)
             .prefetch_related("opcoes")
             .order_by("ordem", "id")
         )
         for campo_cfg in campos_cfg:
             nome_campo = f"dinamico__{campo_cfg.chave}"
             self.campos_dinamicos_chaves.append(nome_campo)
+            self.campos_dinamicos_meta.append(
+                {
+                    "nome": nome_campo,
+                    "condicao_assunto_id": str(campo_cfg.condicao_assunto_id or ""),
+                    "condicao_tipo": campo_cfg.condicao_tipo_manifestacao or "",
+                }
+            )
             kwargs_campo = {
                 "label": campo_cfg.rotulo,
                 "required": False,
-                "help_text": campo_cfg.ajuda,
+                "help_text": "",
             }
             if campo_cfg.tipo in ("select", "radio"):
                 opcoes = [("", "Selecione")] + [
@@ -123,9 +131,17 @@ class FormularioNovaManifestacao(forms.Form):
                 self.fields[nome_campo] = forms.CharField(**kwargs_campo)
 
     def extrair_valores_dinamicos(self) -> dict[str, object]:
-        """Extrai apenas os campos dinâmicos preenchidos sem o prefixo de formulário."""
+        """Extrai apenas os campos dinâmicos preenchidos e com condição satisfeita."""
         valores: dict[str, object] = {}
-        for nome_campo in self.campos_dinamicos_chaves:
+        assunto_sel = self.cleaned_data.get("assunto")
+        assunto_sel_id = str(assunto_sel.id) if assunto_sel is not None else ""
+        tipo_sel = str(self.cleaned_data.get("tipo") or "")
+        for meta in self.campos_dinamicos_meta:
+            if meta["condicao_assunto_id"] and meta["condicao_assunto_id"] != assunto_sel_id:
+                continue
+            if meta["condicao_tipo"] and meta["condicao_tipo"] != tipo_sel:
+                continue
+            nome_campo = meta["nome"]
             valor = self.cleaned_data.get(nome_campo)
             if valor not in (None, ""):
                 chave = nome_campo.removeprefix("dinamico__")

@@ -13,7 +13,13 @@ logger = logging.getLogger(__name__)
 
 @require_GET
 def inicio(request):
-    return render(request, "nucleo/inicio.html")
+    from nucleo.models import Orgao
+
+    try:
+        orgaos_ativos = list(Orgao.todos_orgaos.filter(ativo=True).order_by("nome")[:12])
+    except Exception:  # noqa: BLE001
+        orgaos_ativos = []
+    return render(request, "nucleo/inicio.html", {"orgaos_ativos": orgaos_ativos})
 
 
 @require_GET

@@ -1,23 +1,76 @@
 {% extends "base.html" %}
+{% load static %}
 {% block titulo %}Entrar · VOX.ia{% endblock %}
-{% block conteudo %}
-<section class="mx-auto max-w-md rounded-componente border border-gray-200 bg-fundo p-6 shadow-sm">
-  <h1 class="mb-2 text-2xl font-bold text-marca-escura">Acesso da equipe</h1>
-  <p class="mb-6 text-sm text-texto-suave">Entre com seu e-mail funcional e senha para acessar o painel do órgão.</p>
+{% block corpo %}
+<div class="grid min-h-screen bg-fundo-suave lg:grid-cols-12">
+  <aside class="relative hidden flex-col justify-between bg-gradient-to-br from-marca-escura via-marca to-marca-escura p-10 text-fundo lg:col-span-6 lg:flex">
+    <a href="{% url 'inicio' %}" class="flex items-center gap-3">
+      <span class="flex h-10 w-10 items-center justify-center rounded-componente bg-fundo text-sm font-bold text-marca-escura shadow-sm">VX</span>
+      <span>
+        <span class="block text-lg font-bold leading-tight">VOX.ia</span>
+        <span class="block text-xs opacity-80">Ouvidoria, e-SIC/LAI e Integridade</span>
+      </span>
+    </a>
 
-  {% if erro %}
-    {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
-  {% endif %}
-
-  <form method="post" novalidate>
-    {% csrf_token %}
-    {% include "componentes/campo.html" with campo=form.identificador %}
-    {% include "componentes/campo.html" with campo=form.senha %}
-    {% include "componentes/campo.html" with campo=form.orgao %}
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-      {% include "componentes/botao.html" with texto="Entrar" variante="primario" tipo="submit" %}
-      <a href="{% url 'redefinir_senha_solicitar' %}" class="text-sm text-marca underline underline-offset-4 hover:text-marca-escura">Esqueci minha senha</a>
+    <div class="space-y-6">
+      <div class="overflow-hidden rounded-2xl border border-white/20 bg-marca-escura/40 p-2 shadow-2xl">
+        <img
+          src="{% static 'img/hero-vox-ia.jpg' %}"
+          alt="Ilustração institucional VOX.ia"
+          class="aspect-video w-full rounded-xl object-cover"
+        >
+      </div>
+      <div class="space-y-2">
+        <h2 class="text-2xl font-bold tracking-tight">Atendimento seguro e transparente para cada órgão.</h2>
+        <p class="text-sm opacity-85">
+          Isolamento multi-órgão com RLS no PostgreSQL, trilha de auditoria imutável e autenticação em dois fatores (TOTP) obrigatória para ouvidoria e administração.
+        </p>
+      </div>
     </div>
-  </form>
-</section>
+
+    <div class="flex flex-wrap gap-3 text-xs font-semibold opacity-90">
+      <span class="rounded-full border border-white/25 bg-white/10 px-3 py-1">2FA / TOTP</span>
+      <span class="rounded-full border border-white/25 bg-white/10 px-3 py-1">RLS Multi-Órgão</span>
+      <span class="rounded-full border border-white/25 bg-white/10 px-3 py-1">LGPD</span>
+    </div>
+  </aside>
+
+  <main id="conteudo" class="flex flex-col items-center justify-center p-6 sm:p-10 lg:col-span-6">
+    <div class="w-full max-w-md space-y-6">
+      <a href="{% url 'inicio' %}" class="inline-flex items-center gap-2 text-xs font-semibold text-marca hover:text-marca-escura">
+        ← Voltar à página inicial
+      </a>
+
+      <section class="rounded-2xl border border-borda/20 bg-fundo p-8 shadow-lg">
+        <div class="mb-6 space-y-1">
+          <h1 class="text-2xl font-bold tracking-tight text-marca-escura">Acesso da equipe</h1>
+          <p class="text-sm text-texto-suave">Entre com seu e-mail funcional e senha para acessar o painel do órgão.</p>
+        </div>
+
+        {% if erro %}
+          <div class="mb-4">
+            {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+          </div>
+        {% endif %}
+
+        <form method="post" novalidate class="space-y-4">
+          {% csrf_token %}
+          {% include "componentes/campo.html" with campo=form.identificador %}
+          {% include "componentes/campo.html" with campo=form.senha %}
+          {% include "componentes/campo.html" with campo=form.orgao %}
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+            {% include "componentes/botao.html" with texto="Entrar" variante="primario" tipo="submit" %}
+            <a href="{% url 'redefinir_senha_solicitar' %}" class="text-sm font-medium text-marca underline underline-offset-4 hover:text-marca-escura">
+              Esqueci minha senha
+            </a>
+          </div>
+        </form>
+      </section>
+
+      <p class="text-center text-xs text-texto-suave">
+        Protegido por auditoria de acessos e verificação em duas etapas.
+      </p>
+    </div>
+  </main>
+</div>
 {% endblock %}

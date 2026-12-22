@@ -1,78 +1,129 @@
 {% extends "base.html" %}
+{% load static %}
 {% block titulo %}VOX.ia · Plataforma de Ouvidoria, e-SIC/LAI e Integridade{% endblock %}
 {% block corpo %}
 <div class="flex min-h-screen flex-col bg-fundo-suave">
   {% include "componentes/barra_acessibilidade.html" %}
 
-  <header class="border-b border-borda/30 bg-fundo">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+  <header class="sticky top-0 z-30 border-b border-borda/20 bg-fundo/95 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
       <a href="{% url 'inicio' %}" class="flex items-center gap-3">
-        <span class="flex h-10 w-10 items-center justify-center rounded-componente bg-marca text-base font-bold text-fundo">VX</span>
+        <span class="flex h-10 w-10 items-center justify-center rounded-componente bg-gradient-to-br from-marca to-marca-escura text-sm font-bold text-fundo shadow-sm">
+          VX
+        </span>
         <span>
-          <span class="block text-lg font-bold leading-tight text-marca-escura">VOX.ia</span>
+          <span class="block text-lg font-bold leading-tight tracking-tight text-marca-escura">VOX.ia</span>
           <span class="block text-xs text-texto-suave">Ouvidoria, e-SIC/LAI e Integridade</span>
         </span>
       </a>
-      <nav aria-label="Principal" class="flex flex-wrap items-center gap-3 text-sm font-medium">
-        <a href="#t-portais" class="px-2 py-1 text-texto hover:text-marca">Portais</a>
-        <a href="#t-modulos" class="px-2 py-1 text-texto hover:text-marca">Módulos</a>
-        <a href="{% url 'componentes' %}" class="px-2 py-1 text-texto hover:text-marca">Componentes</a>
-        <a href="{% url 'login' %}" class="rounded-componente bg-marca px-4 py-2 font-semibold text-fundo hover:bg-marca-escura">
+      <nav aria-label="Principal" class="flex flex-wrap items-center gap-2 text-sm font-medium sm:gap-4">
+        <a href="#t-portais" class="rounded-componente px-2.5 py-1.5 text-texto transition hover:bg-superficie hover:text-marca">Portais</a>
+        <a href="#t-modulos" class="rounded-componente px-2.5 py-1.5 text-texto transition hover:bg-superficie hover:text-marca">Módulos</a>
+        <a href="{% url 'componentes' %}" class="rounded-componente px-2.5 py-1.5 text-texto transition hover:bg-superficie hover:text-marca">Componentes</a>
+        <a href="{% url 'login' %}" class="rounded-componente bg-marca px-4 py-2 font-semibold text-fundo shadow-sm transition hover:bg-marca-escura">
           Acessar painel
         </a>
       </nav>
     </div>
   </header>
 
-  <section class="bg-marca-escura text-fundo">
-    <div class="mx-auto max-w-6xl px-6 py-12 sm:py-16">
-      <div class="max-w-3xl space-y-4">
-        <span class="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
-          Plataforma Multi-Órgão · Lei 13.460 · LAI · LGPD
+  <section class="relative overflow-hidden bg-gradient-to-br from-marca-escura via-marca to-marca-escura text-fundo">
+    <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 py-12 lg:grid-cols-12 lg:py-16">
+      <div class="space-y-5 lg:col-span-6">
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wide">
+          <span class="h-2 w-2 rounded-full bg-sucesso" aria-hidden="true"></span>
+          Multi-Órgão · Lei 13.460 · LAI · LGPD
         </span>
-        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
-          Toda voz importa. Gestão pública moderna de ouvidoria e acesso à informação.
+        <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+          Toda voz importa. Gestão pública inteligente de ouvidoria.
         </h1>
-        <p class="text-base opacity-90 sm:text-lg">
-          Portal acessível ao cidadão, tramitação entre setores com prazos legais, relatórios analíticos,
-          WhatsApp, IA com revisão humana obrigatória e apuração sigilosa de denúncias.
+        <p class="max-w-xl text-base leading-relaxed opacity-90 sm:text-lg">
+          Portal acessível ao cidadão, tramitação entre secretarias com prazos legais,
+          geo-inteligência territorial, IA com revisão humana obrigatória e apuração sigilosa.
         </p>
         <div class="flex flex-wrap gap-3 pt-2">
-          <a href="{% url 'login' %}" class="rounded-componente bg-fundo px-5 py-2.5 text-sm font-semibold text-marca-escura shadow-sm hover:bg-marca-clara">
+          <a href="{% url 'login' %}" class="rounded-componente bg-fundo px-5 py-3 text-sm font-semibold text-marca-escura shadow-md transition hover:bg-marca-clara">
             Acessar painel da equipe
           </a>
           {% if orgaos_ativos %}
-            <a href="/{{ orgaos_ativos.0.slug }}/" class="rounded-componente border border-white/40 px-5 py-2.5 text-sm font-semibold text-fundo hover:bg-white/10">
+            <a href="/{{ orgaos_ativos.0.slug }}/" class="rounded-componente border border-white/40 bg-white/10 px-5 py-3 text-sm font-semibold text-fundo backdrop-blur transition hover:bg-white/20">
               Abrir portal ({{ orgaos_ativos.0.nome }})
             </a>
           {% endif %}
         </div>
       </div>
+
+      <div class="lg:col-span-6">
+        <div class="overflow-hidden rounded-2xl border border-white/20 bg-marca-escura/40 p-2 shadow-2xl backdrop-blur">
+          <img
+            src="{% static 'img/hero-vox-ia.jpg' %}"
+            alt="Ilustração isométrica de cidade inteligente conectada ao painel de ouvidoria e transparência VOX.ia"
+            class="aspect-video w-full rounded-xl object-cover"
+          >
+        </div>
+      </div>
     </div>
   </section>
 
-  <main id="conteudo" class="mx-auto w-full max-w-6xl flex-1 space-y-10 px-6 py-10">
-    <section aria-labelledby="t-portais" class="space-y-4">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="t-portais" class="text-xl font-bold text-marca-escura">Portais públicos disponíveis</h2>
-        <span class="text-xs text-texto-suave">Acesso direto do cidadão por órgão</span>
+  <section aria-label="Pilares da plataforma" class="relative z-10 mx-auto -mt-7 w-full max-w-6xl px-6">
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="flex items-start gap-3.5 rounded-componente border border-borda/20 bg-fundo p-5 shadow-md">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-componente bg-marca-clara text-marca-escura" aria-hidden="true">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-marca-escura">Isolamento em 2 camadas</h2>
+          <p class="mt-0.5 text-xs text-texto-suave">Filtro por órgão no Django + Row Level Security nativo no PostgreSQL.</p>
+        </div>
       </div>
+
+      <div class="flex items-start gap-3.5 rounded-componente border border-borda/20 bg-fundo p-5 shadow-md">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-componente bg-sucesso/15 text-sucesso" aria-hidden="true">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-marca-escura">Geo-inteligência &amp; ROI</h2>
+          <p class="mt-0.5 text-xs text-texto-suave">Anti-duplicidade, clusters, alertas de crise e termômetro de economia.</p>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3.5 rounded-componente border border-borda/20 bg-fundo p-5 shadow-md">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-componente bg-marca-clara text-marca" aria-hidden="true">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <div>
+          <h2 class="text-sm font-bold text-marca-escura">IA com revisão humana</h2>
+          <p class="mt-0.5 text-xs text-texto-suave">Mascaramento de CPF/e-mail/telefone antes de qualquer sugestão.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="conteudo" class="mx-auto w-full max-w-6xl flex-1 space-y-12 px-6 py-12">
+    <section aria-labelledby="t-portais" class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 id="t-portais" class="text-2xl font-bold tracking-tight text-marca-escura">Portais públicos disponíveis</h2>
+          <p class="text-sm text-texto-suave">Acesso direto do cidadão para registrar, consultar e acompanhar demandas do seu bairro.</p>
+        </div>
+      </div>
+
       {% if orgaos_ativos %}
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {% for o in orgaos_ativos %}
-            <article class="flex flex-col justify-between gap-4 rounded-componente border border-borda/35 bg-fundo p-5 shadow-sm transition hover:shadow-md">
-              <div class="space-y-1">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-base font-bold text-texto">{{ o.nome }}</h3>
-                  <span class="rounded-full bg-marca-clara px-2.5 py-0.5 text-xs font-semibold text-marca-escura">{{ o.tipo|title }}</span>
+            <article class="group flex flex-col justify-between gap-5 rounded-xl border border-borda/20 bg-fundo p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-marca/40 hover:shadow-lg">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-3">
+                  <h3 class="text-lg font-bold text-texto group-hover:text-marca-escura">{{ o.nome }}</h3>
+                  <span class="shrink-0 rounded-full bg-marca-clara px-2.5 py-0.5 text-xs font-semibold text-marca-escura">{{ o.tipo|title }}</span>
                 </div>
-                <p class="text-xs text-texto-suave">Código do órgão: <code>{{ o.slug }}</code></p>
+                <p class="text-xs text-texto-suave">Código: <code class="rounded bg-superficie px-1.5 py-0.5 text-marca-escura">{{ o.slug }}</code></p>
               </div>
-              <div class="flex flex-wrap gap-2 border-t border-borda/20 pt-3 text-xs font-semibold">
-                <a href="/{{ o.slug }}/" class="rounded-componente bg-marca px-3 py-1.5 text-fundo hover:bg-marca-escura">Abrir portal</a>
-                <a href="/{{ o.slug }}/nova" class="rounded-componente border border-marca px-3 py-1.5 text-marca hover:bg-marca-clara">Nova demanda</a>
-                <a href="/{{ o.slug }}/consultar" class="rounded-componente border border-borda/50 px-3 py-1.5 text-texto hover:bg-fundo-suave">Consultar</a>
-                <a href="/{{ o.slug }}/carta" class="rounded-componente border border-borda/50 px-3 py-1.5 text-texto hover:bg-fundo-suave">Serviços</a>
+              <div class="flex flex-wrap gap-2 border-t border-borda/15 pt-4 text-xs font-semibold">
+                <a href="/{{ o.slug }}/" class="rounded-componente bg-marca px-3 py-2 text-fundo transition hover:bg-marca-escura">Abrir portal</a>
+                <a href="/{{ o.slug }}/nova" class="rounded-componente border border-marca px-3 py-2 text-marca transition hover:bg-marca-clara">Nova demanda</a>
+                <a href="/{{ o.slug }}/consultar" class="rounded-componente border border-borda/35 px-3 py-2 text-texto transition hover:bg-superficie">Consultar</a>
+                <a href="/{{ o.slug }}/mapa" class="rounded-componente border border-sucesso/40 bg-sucesso/10 px-3 py-2 text-sucesso transition hover:bg-sucesso/20">Mapa</a>
               </div>
             </article>
           {% endfor %}
@@ -82,43 +133,71 @@
       {% endif %}
     </section>
 
-    <section aria-labelledby="t-modulos" class="space-y-4">
-      <h2 id="t-modulos" class="text-xl font-bold text-marca-escura">Módulos integrados</h2>
-      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 text-sm">
-        <div class="rounded-componente border border-borda/35 bg-fundo p-5 shadow-sm">
-          <h3 class="font-bold text-marca-escura">Portal do Cidadão &amp; e-SIC/LAI</h3>
-          <p class="mt-1.5 text-texto-suave">Registro anônimo, sigiloso ou identificado, protocolo único, complementação e recursos em 1ª e 2ª instância.</p>
+    <section aria-labelledby="t-modulos" class="space-y-5">
+      <div>
+        <h2 id="t-modulos" class="text-2xl font-bold tracking-tight text-marca-escura">Módulos integrados</h2>
+        <p class="text-sm text-texto-suave">Solução completa da abertura da manifestação à decisão executiva.</p>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="rounded-xl border border-borda/20 bg-fundo p-6 shadow-sm transition hover:shadow-md">
+          <span class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-componente bg-marca-clara text-marca-escura" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          </span>
+          <h3 class="text-base font-bold text-marca-escura">Portal do Cidadão &amp; e-SIC/LAI</h3>
+          <p class="mt-1.5 text-sm text-texto-suave">Registro anônimo, sigiloso ou identificado, protocolo único, complementação e recursos de 1ª e 2ª instância.</p>
         </div>
-        <div class="rounded-componente border border-borda/35 bg-fundo p-5 shadow-sm">
-          <h3 class="font-bold text-marca-escura">Tramitação &amp; Prazos Legais</h3>
-          <p class="mt-1.5 text-texto-suave">Encaminhamentos internos e externos, semáforo de prazos, ciência automática, reabertura e modelos de resposta.</p>
+
+        <div class="rounded-xl border border-borda/20 bg-fundo p-6 shadow-sm transition hover:shadow-md">
+          <span class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-componente bg-marca-clara text-marca-escura" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+          <h3 class="text-base font-bold text-marca-escura">Tramitação &amp; Prazos Legais</h3>
+          <p class="mt-1.5 text-sm text-texto-suave">Encaminhamentos internos e externos, semáforo de prazos com feriados, ciência, reabertura e modelos.</p>
         </div>
-        <div class="rounded-componente border border-borda/35 bg-fundo p-5 shadow-sm">
-          <h3 class="font-bold text-marca-escura">Relatórios Analíticos &amp; LGPD</h3>
-          <p class="mt-1.5 text-texto-suave">Camada analítica isolada, exportação CSV/XLSX/DOCX/PDF, importação CSV e protocolo de retenção LGPD.</p>
+
+        <div class="rounded-xl border border-borda/20 bg-fundo p-6 shadow-sm transition hover:shadow-md">
+          <span class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-componente bg-sucesso/15 text-sucesso" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </span>
+          <h3 class="text-base font-bold text-marca-escura">Relatórios Analíticos &amp; LGPD</h3>
+          <p class="mt-1.5 text-sm text-texto-suave">Camada analítica isolada, exportação CSV/XLSX/DOCX/PDF, migração de legado e retenção LGPD.</p>
         </div>
-        <div class="rounded-componente border border-borda/35 bg-fundo p-5 shadow-sm">
-          <h3 class="font-bold text-marca-escura">WhatsApp &amp; Notificações</h3>
-          <p class="mt-1.5 text-texto-suave">Atendimento automatizado com Carta de Serviços e fila humana, notificações por evento e pesquisa de satisfação.</p>
+
+        <div class="rounded-xl border border-borda/20 bg-fundo p-6 shadow-sm transition hover:shadow-md">
+          <span class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-componente bg-sucesso/15 text-sucesso" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          </span>
+          <h3 class="text-base font-bold text-marca-escura">WhatsApp &amp; Notificações</h3>
+          <p class="mt-1.5 text-sm text-texto-suave">Atendimento via WhatsApp com Carta de Serviços e fila humana, avisos por evento e pesquisa de satisfação.</p>
         </div>
-        <div class="rounded-componente border border-borda/35 bg-fundo p-5 shadow-sm">
-          <h3 class="font-bold text-marca-escura">IA de Apoio com Revisão Humana</h3>
-          <p class="mt-1.5 text-texto-suave">Mascaramento de CPF/e-mail/telefone, classificação sugerida, resumo em 3 linhas, resposta e transcrição.</p>
+
+        <div class="rounded-xl border border-borda/20 bg-fundo p-6 shadow-sm transition hover:shadow-md">
+          <span class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-componente bg-marca-clara text-marca-escura" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </span>
+          <h3 class="text-base font-bold text-marca-escura">IA de Apoio &amp; Triagem</h3>
+          <p class="mt-1.5 text-sm text-texto-suave">Mascaramento de dados pessoais, triagem multimodal, resumo em 3 linhas, resposta e transcrição.</p>
         </div>
-        <div class="rounded-componente border border-borda/35 bg-fundo p-5 shadow-sm">
-          <h3 class="font-bold text-marca-escura">Denúncias, Vínculos &amp; Automação</h3>
-          <p class="mt-1.5 text-texto-suave">Comissões sigilosas, pseudonimização, grafo Cytoscape, BPMN 2.0, regras quando-se-então e ações em lote.</p>
+
+        <div class="rounded-xl border border-borda/20 bg-fundo p-6 shadow-sm transition hover:shadow-md">
+          <span class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-componente bg-marca-clara text-marca-escura" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          </span>
+          <h3 class="text-base font-bold text-marca-escura">Denúncias, Vínculos &amp; Geo</h3>
+          <p class="mt-1.5 text-sm text-texto-suave">Comissões sigilosas, grafo Cytoscape, BPMN 2.0, automação em lote, mapa territorial e boletim semanal.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-borda/30 bg-fundo py-5 text-xs text-texto-suave">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6">
-      <p>VOX.ia · Plataforma de Ouvidoria, e-SIC/LAI e Integridade</p>
-      <div class="flex gap-4">
+  <footer class="border-t border-borda/20 bg-fundo py-6 text-xs text-texto-suave">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6">
+      <p class="font-medium text-texto">VOX.ia · Plataforma de Ouvidoria, e-SIC/LAI e Integridade</p>
+      <div class="flex flex-wrap gap-5">
+        <a href="{% url 'componentes' %}" class="hover:text-marca">Catálogo visual</a>
         <a href="{% url 'health' %}" class="hover:text-marca">Status (/health)</a>
-        <a href="{% url 'login' %}" class="hover:text-marca">Painel da equipe</a>
+        <a href="{% url 'login' %}" class="font-semibold text-marca hover:text-marca-escura">Painel da equipe</a>
       </div>
     </div>
   </footer>

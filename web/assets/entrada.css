@@ -18,17 +18,24 @@
   --color-texto-suave: #555555;
   --color-borda: #888888;
   --color-fundo: #ffffff;
-  --color-fundo-suave: #f8f8f8;
+  --color-fundo-suave: #f8fafc;
+  --color-superficie: #f1f5f9;
 
   --color-sucesso: #168821;
   --color-aviso: #ffcd07;
   --color-perigo: #e52207;
   --color-info: #155bcb;
 
-  --radius-componente: 0.5rem;
+  --radius-componente: 0.625rem;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   /* Foco sempre visível (eMAG/WCAG 2.4.7) */
   :focus-visible {
     outline: 3px solid var(--color-aviso);

@@ -1,0 +1,16 @@
+{% extends "base_painel.html" %}
+{% block titulo %}Painel · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<h1 class="mb-2 text-2xl font-bold text-marca-escura">Painel do órgão</h1>
+<p class="mb-6 text-sm text-texto-suave">Sessão ativa com isolamento multi-órgão e proteção por inatividade.</p>
+
+<div class="grid gap-4 md:grid-cols-2">
+  {% include "componentes/cartao.html" with titulo="Administração" texto="Configurações, unidades e equipe do órgão." href="/admin/" icone="A" %}
+  {% include "componentes/cartao.html" with titulo="Catálogo visual" texto="Componentes acessíveis da base visual." href="/componentes" icone="C" %}
+</div>
+
+<form method="post" action="{% url 'logout' %}" class="mt-6">
+  {% csrf_token %}
+  {% include "componentes/botao.html" with texto="Sair do painel" variante="secundario" tipo="submit" %}
+</form>
+{% endblock %}

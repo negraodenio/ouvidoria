@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@source "../templates";
+@source "../*/templates";
+
+/*
+ * Tokens da base visual. Referência: Padrão Digital de Governo (gov.br), sem importar o CSS deles.
+ * As cores de marca (--marca-*) são sobrescritas por órgão via orgaos.config (atributo style no <html>).
+ * Regra: telas usam só estes tokens; nada de cor fixa.
+ */
+@theme {
+  --font-sans: "Rawline", "Raleway", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-marca: var(--marca, #1351b4);
+  --color-marca-escura: var(--marca-escura, #0c326f);
+  --color-marca-clara: var(--marca-clara, #dbe8fb);
+
+  --color-texto: #1b1b1b;
+  --color-texto-suave: #555555;
+  --color-borda: #888888;
+  --color-fundo: #ffffff;
+  --color-fundo-suave: #f8f8f8;
+
+  --color-sucesso: #168821;
+  --color-aviso: #ffcd07;
+  --color-perigo: #e52207;
+  --color-info: #155bcb;
+
+  --radius-componente: 0.5rem;
+}
+
+@layer base {
+  /* Foco sempre visível (eMAG/WCAG 2.4.7) */
+  :focus-visible {
+    outline: 3px solid var(--color-aviso);
+    outline-offset: 2px;
+  }
+}
+
+/* Alto contraste (barra de acessibilidade) */
+html.alto-contraste body { background: #000; color: #fff; }
+html.alto-contraste a, html.alto-contraste button { color: #ff0 !important; }
+html.alto-contraste [class*="bg-"] { background-color: #000 !important; border-color: #fff !important; color: #fff !important; }
+
+[x-cloak] { display: none !important; }

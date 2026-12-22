@@ -1,0 +1,9 @@
+{% comment %}Mensagens internas entre áreas e colaboradores. Nunca visíveis ao cidadão.{% endcomment %}
+<section aria-labelledby="t-msg" class="rounded-componente border border-gray-200 bg-fundo p-5">
+  <div class="mb-3 flex items-center justify-between"><h2 id="t-msg" class="font-semibold">Mensagens internas</h2>{% include "componentes/selo.html" with texto="Não visível ao cidadão" %}</div>
+  <ul class="space-y-3">{% for m in mensagens %}
+    <li class="rounded-componente {% if m.minha %}ml-8 bg-marca-clara{% else %}mr-8 bg-fundo-suave{% endif %} p-3 text-sm"><p class="text-xs text-texto-suave">{{ m.autor }} → {{ m.para }} · {{ m.data }}{% if m.lida %} · lida{% endif %}</p><p class="mt-1 text-texto">{{ m.texto }}</p></li>
+  {% endfor %}</ul>
+  <label for="msg-nova" class="sr-only">Nova mensagem</label>
+  <div class="mt-3 flex gap-2"><input id="msg-nova" placeholder="Escreva para uma área ou colaborador" class="flex-1 rounded-componente border border-borda px-3 py-2 text-sm">{% include "componentes/botao.html" with texto="Enviar" variante="secundario" %}</div>
+</section>

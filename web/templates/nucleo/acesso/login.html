@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar · VOX.ia{% endblock %}
+{% block conteudo %}
+<section class="mx-auto max-w-md rounded-componente border border-gray-200 bg-fundo p-6 shadow-sm">
+  <h1 class="mb-2 text-2xl font-bold text-marca-escura">Acesso da equipe</h1>
+  <p class="mb-6 text-sm text-texto-suave">Entre com seu e-mail funcional e senha para acessar o painel do órgão.</p>
+
+  {% if erro %}
+    {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "componentes/campo.html" with campo=form.identificador %}
+    {% include "componentes/campo.html" with campo=form.senha %}
+    {% include "componentes/campo.html" with campo=form.orgao %}
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+      {% include "componentes/botao.html" with texto="Entrar" variante="primario" tipo="submit" %}
+      <a href="{% url 'redefinir_senha_solicitar' %}" class="text-sm text-marca underline underline-offset-4 hover:text-marca-escura">Esqueci minha senha</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

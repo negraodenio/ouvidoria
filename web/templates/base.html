@@ -1,0 +1,19 @@
+{% load static %}<!doctype html>
+<html lang="pt-br" {% block html_attrs %}{% endblock %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}VOX.ia{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
+</head>
+<body class="min-h-screen bg-fundo text-texto" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a href="#conteudo" class="sr-only focus:not-sr-only focus:absolute focus:p-2">Ir para o conteúdo</a>
+  {% block corpo %}
+  <main id="conteudo" class="mx-auto max-w-3xl p-6">
+    {% block conteudo %}{% endblock %}
+  </main>
+  {% endblock %}
+</body>
+</html>

@@ -1,0 +1,54 @@
+{% extends "base_painel.html" %}
+{% block titulo %}Recursos LAI · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="mx-auto max-w-4xl space-y-6">
+  <h1 class="text-2xl font-bold text-marca-escura">Recursos de Acesso à Informação (LAI)</h1>
+
+  {% if sucesso %}
+    {% include "componentes/alerta.html" with tipo="sucesso" texto=sucesso %}
+  {% endif %}
+  {% if erro %}
+    {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+  {% endif %}
+
+  {% if recursos %}
+    <ul class="space-y-4">
+      {% for rec in recursos %}
+        <li class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-semibold text-marca-escura">
+                Protocolo {{ rec.manifestacao.protocolo }} · {{ rec.instancia }}ª instância
+              </h2>
+              <p class="text-xs text-texto-suave">
+                {{ rec.manifestacao.assunto.nome }} · Decidir até {{ rec.prazo_decisao|date:"d/m/Y" }}
+              </p>
+            </div>
+            {% include "componentes/selo.html" with texto=rec.get_situacao_display tom="info" %}
+          </div>
+
+          <p class="mb-3 rounded-componente border border-borda bg-fundo-suave p-3 text-sm text-texto">
+            {{ rec.justificativa }}
+          </p>
+
+          {% if rec.situacao == "aberto" and pode_decidir_recurso %}
+            <form method="post" data-form-decidir novalidate class="space-y-3 border-t border-borda pt-3">
+              {% csrf_token %}
+              <input type="hidden" name="recurso_id" value="{{ rec.id }}">
+              {% include "componentes/campo.html" with campo=form_decidir.decisao %}
+              {% include "componentes/campo.html" with campo=form_decidir.texto %}
+              {% include "componentes/botao.html" with texto="Registrar decisão" variante="primario" tipo="submit" %}
+            </form>
+          {% elif rec.decisao_texto %}
+            <p class="text-sm text-texto-suave">
+              <strong>Decisão:</strong> {{ rec.decisao_texto }}
+            </p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% include "componentes/estado_vazio.html" with titulo="Nenhum recurso LAI registrado" texto="Quando o cidadão recorrer de uma resposta LAI, os recursos aparecerão aqui." %}
+  {% endif %}
+</div>
+{% endblock %}

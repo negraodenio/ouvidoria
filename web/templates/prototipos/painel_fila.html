@@ -1,0 +1,16 @@
+{% extends "base_painel.html" %}
+{% block titulo %}Fila da ouvidoria{% endblock %}
+{% block conteudo %}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div><h1 class="text-2xl font-semibold">Fila de manifestações</h1><p class="text-sm text-texto-suave">47 abertas · 6 vencem nesta semana · 2 vencidas</p></div>
+  <div class="flex gap-2">{% include "componentes/botao.html" with texto="Registrar atendimento" variante="secundario" %}{% include "componentes/botao.html" with texto="Exportar" variante="link" %}</div>
+</div>
+<div class="mb-4 grid gap-4 sm:grid-cols-4">
+  {% for k in indicadores %}<div class="rounded-componente border border-gray-200 bg-fundo p-4"><p class="text-sm text-texto-suave">{{ k.rotulo }}</p><p class="mt-1 text-2xl font-semibold text-texto">{{ k.valor }}</p></div>{% endfor %}
+</div>
+<form class="mb-4 flex flex-wrap gap-2 rounded-componente border border-gray-200 bg-fundo p-3 text-sm" hx-get="#" hx-target="#fila">
+  <label class="sr-only" for="f-texto">Buscar</label><input id="f-texto" placeholder="Buscar por protocolo ou texto" class="min-w-56 flex-1 rounded-componente border border-borda px-3 py-2">
+  {% for f in filtros %}<label class="sr-only" for="f-{{ forloop.counter }}">{{ f.0 }}</label><select id="f-{{ forloop.counter }}" class="rounded-componente border border-borda px-3 py-2">{% for o in f %}<option>{{ o }}</option>{% endfor %}</select>{% endfor %}
+</form>
+<div id="fila" class="bg-fundo">{% include "componentes/tabela.html" with legenda="Fila de manifestações" cabecalhos=cabecalhos linhas=linhas %}</div>
+{% endblock %}

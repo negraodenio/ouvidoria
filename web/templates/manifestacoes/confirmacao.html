@@ -1,0 +1,55 @@
+{% extends "base_portal.html" %}
+{% block titulo %}Comprovante de protocolo · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<section class="mx-auto max-w-2xl rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+  <h1 class="mb-3 text-2xl font-bold text-marca-escura">Manifestação registrada</h1>
+
+  {% if comprovante %}
+    {% include "componentes/alerta.html" with tipo="sucesso" texto="Seu registro foi salvo. Guarde o número do protocolo e o código de acesso para acompanhar o andamento." %}
+
+    <dl class="my-6 grid grid-cols-1 gap-4 rounded-componente border border-borda bg-fundo-suave p-5 sm:grid-cols-2">
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-texto-suave">Protocolo</dt>
+        <dd class="mt-1 text-2xl font-bold text-marca-escura">{{ comprovante.protocolo }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-texto-suave">Código de acesso</dt>
+        <dd class="mt-1 text-2xl font-bold text-marca-escura">{{ comprovante.codigo_acesso }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-texto-suave">Prazo previsto de resposta</dt>
+        <dd class="mt-1 text-base font-medium text-texto">{{ comprovante.prazo_final }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-texto-suave">Regime aplicável</dt>
+        <dd class="mt-1 text-base font-medium text-texto">{{ comprovante.fluxo }}</dd>
+      </div>
+    </dl>
+
+    <div class="flex flex-wrap gap-3">
+      <a
+        href="{% url 'portal_consultar' slug=orgao_objeto.slug %}?protocolo={{ comprovante.protocolo }}"
+        class="inline-flex items-center justify-center rounded-componente bg-marca px-4 py-2 text-sm font-semibold text-white hover:bg-marca-escura focus:outline-2 focus:outline-offset-2 focus:outline-marca"
+      >
+        Acompanhar este protocolo
+      </a>
+      <a
+        href="{% url 'portal_orgao' slug=orgao_objeto.slug %}"
+        class="inline-flex items-center justify-center rounded-componente border border-borda bg-fundo px-4 py-2 text-sm font-semibold text-marca hover:bg-fundo-suave focus:outline-2 focus:outline-offset-2 focus:outline-marca"
+      >
+        Voltar ao início
+      </a>
+    </div>
+  {% else %}
+    {% include "componentes/alerta.html" with tipo="aviso" texto="Nenhum comprovante recente encontrado nesta sessão. Utilize a consulta por protocolo e código de acesso." %}
+    <div class="mt-4 flex flex-wrap gap-3">
+      <a href="{% url 'portal_consultar' slug=orgao_objeto.slug %}" class="text-sm font-semibold text-marca underline underline-offset-4">
+        Consultar protocolo
+      </a>
+      <a href="{% url 'portal_nova_manifestacao' slug=orgao_objeto.slug %}" class="text-sm font-semibold text-marca underline underline-offset-4">
+        Nova manifestação
+      </a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

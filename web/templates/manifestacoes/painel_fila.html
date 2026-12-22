@@ -1,0 +1,88 @@
+{% extends "base_painel.html" %}
+{% block titulo %}Fila de atendimento · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-marca-escura">Fila de manifestações</h1>
+      <p class="text-sm text-texto-suave">Total encontrado: {{ fila.total }} registro(s)</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if pode_ouvidoria %}
+        <a href="{% url 'painel_registrar' %}" class="inline-flex items-center justify-center rounded-componente bg-marca px-4 py-2 text-sm font-semibold text-white hover:bg-marca-escura focus:outline-2 focus:outline-offset-2 focus:outline-marca">
+          Novo atendimento presencial / tel.
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <section aria-labelledby="t-filtros" class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+    <h2 id="t-filtros" class="mb-3 text-base font-semibold text-marca-escura">Filtros da fila</h2>
+    <form method="get" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {% include "componentes/campo.html" with campo=form_filtros.situacao %}
+      {% include "componentes/campo.html" with campo=form_filtros.assunto %}
+      {% include "componentes/campo.html" with campo=form_filtros.unidade %}
+      {% include "componentes/campo.html" with campo=form_filtros.prazo %}
+      {% include "componentes/campo.html" with campo=form_filtros.tipo %}
+      {% include "componentes/campo.html" with campo=form_filtros.canal %}
+      {% include "componentes/campo.html" with campo=form_filtros.texto %}
+      <div class="flex items-end gap-2 pb-4">
+        {% include "componentes/botao.html" with texto="Filtrar" variante="primario" tipo="submit" %}
+        <a href="{% url 'painel_fila' %}" class="rounded-componente border border-borda bg-fundo px-3 py-2 text-sm font-semibold text-marca hover:bg-fundo-suave">
+          Limpar
+        </a>
+      </div>
+    </form>
+  </section>
+
+  {% if fila.itens %}
+    <div class="overflow-x-auto rounded-componente border border-borda bg-fundo shadow-sm">
+      <table class="min-w-full divide-y divide-borda text-left text-sm">
+        <thead class="bg-fundo-suave text-xs font-semibold uppercase tracking-wide text-texto-suave">
+          <tr>
+            <th scope="col" class="px-4 py-3">Protocolo</th>
+            <th scope="col" class="px-4 py-3">Tipo e assunto</th>
+            <th scope="col" class="px-4 py-3">Situação</th>
+            <th scope="col" class="px-4 py-3">Prazo</th>
+            <th scope="col" class="px-4 py-3">Solicitante</th>
+            <th scope="col" class="px-4 py-3">Ação</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-borda">
+          {% for item in fila.itens %}
+            <tr class="{% if item.nao_vista %}bg-marca-clara{% else %}bg-fundo{% endif %}">
+              <td class="px-4 py-3 font-semibold text-texto">
+                {{ item.manifestacao.protocolo }}
+                {% if item.nao_vista %}
+                  <div class="mt-1">
+                    {% include "componentes/selo.html" with texto="Não vista" tom="info" %}
+                  </div>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 text-texto">
+                <div class="font-medium">{{ item.manifestacao.get_tipo_display }}</div>
+                <div class="text-xs text-texto-suave">{{ item.manifestacao.assunto.nome }} · {{ item.manifestacao.get_canal_display }}</div>
+              </td>
+              <td class="px-4 py-3">
+                {% include "componentes/selo.html" with texto=item.situacao_exibida tom=item.tom_situacao %}
+              </td>
+              <td class="px-4 py-3">
+                <div class="text-xs text-texto">{{ item.manifestacao.prazo_final|date:"d/m/Y" }}</div>
+                {% include "componentes/selo.html" with texto=item.texto_prazo tom=item.tom_semaforo %}
+              </td>
+              <td class="px-4 py-3 text-texto-suave">{{ item.nome_solicitante }}</td>
+              <td class="px-4 py-3">
+                <a href="{% url 'painel_detalhe' manifestacao_id=item.manifestacao.id %}" class="font-semibold text-marca underline underline-offset-4 hover:text-marca-escura">
+                  Abrir detalhe
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include "componentes/estado_vazio.html" with titulo="Nenhuma manifestação encontrada" texto="Ajuste os filtros acima para localizar outros registros." %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+# dependências e builds
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+staticfiles/
+db.sqlite3
+.pytest_cache/
+.ruff_cache/
+# segredos: nunca commitar
+.env
+.env.*
+!.env.example
+# sistema
+.DS_Store

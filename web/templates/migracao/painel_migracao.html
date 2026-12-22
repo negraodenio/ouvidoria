@@ -1,0 +1,108 @@
+{% extends "base_painel.html" %}
+{% block titulo %}Migração, LGPD e encerramento · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="mx-auto max-w-5xl space-y-6">
+  <h1 class="text-2xl font-bold text-marca-escura">Migração, LGPD e encerramento</h1>
+
+  {% if sucesso %}
+    {% include "componentes/alerta.html" with tipo="sucesso" texto=sucesso %}
+  {% endif %}
+  {% if erro %}
+    {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+  {% endif %}
+
+  <section aria-labelledby="t-importacao-csv" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+    <h2 id="t-importacao-csv" class="mb-3 text-lg font-semibold text-marca-escura">Importação em lote por CSV</h2>
+    <form method="post" enctype="multipart/form-data" data-form-importar-csv novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="importar_csv">
+      {% include "componentes/campo.html" with campo=form_csv.arquivo_csv %}
+      {% include "componentes/botao.html" with texto="Importar CSV" variante="primario" tipo="submit" %}
+    </form>
+
+    {% if lotes %}
+      <div class="mt-6 space-y-3">
+        <h3 class="text-base font-semibold text-texto">Lotes processados</h3>
+        <ul class="space-y-2 text-sm">
+          {% for lote in lotes %}
+            <li class="flex flex-wrap items-center justify-between gap-2 rounded-componente border border-borda bg-fundo-suave px-4 py-2">
+              <span>
+                <strong>{{ lote.arquivo_nome }}</strong> · Total: {{ lote.total_linhas }}
+                · Importadas: {{ lote.importadas }} · Recusadas: {{ lote.recusadas }}
+              </span>
+              {% if lote.recusadas %}
+                <a href="{% url 'migracao_baixar_recusadas' lote_id=lote.id %}" class="font-semibold text-marca hover:underline">
+                  Baixar recusadas (CSV)
+                </a>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if recusadas %}
+      <div class="mt-6 space-y-2" data-lista-recusadas>
+        <h3 class="text-base font-semibold text-perigo">Linhas recusadas no lote {{ lote_recente.arquivo_nome }}</h3>
+        <ul class="space-y-2 text-sm">
+          {% for r in recusadas %}
+            <li class="rounded-componente border border-borda bg-fundo p-3">
+              <p class="font-semibold text-texto">Linha {{ r.numero_linha }}: {{ r.motivo }}</p>
+              {% if r.conteudo_resumido %}<p class="text-xs text-texto-suave">{{ r.conteudo_resumido }}</p>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="t-lgpd" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+    <h2 id="t-lgpd" class="mb-3 text-lg font-semibold text-marca-escura">LGPD: dados do titular e retenção</h2>
+    <form method="post" class="mb-5" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="exportar_titular">
+      {% include "componentes/campo.html" with campo=form_titular.identificador %}
+      {% include "componentes/botao.html" with texto="Exportar dados do titular (JSON)" variante="secundario" tipo="submit" %}
+    </form>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="anonimizar_retencao">
+      {% include "componentes/botao.html" with texto="Executar anonimização por retenção" variante="secundario" tipo="submit" %}
+    </form>
+  </section>
+
+  <section aria-labelledby="t-encerramento" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+    <h2 id="t-encerramento" class="mb-3 text-lg font-semibold text-marca-escura">Devolução contratual e exclusão comprovada</h2>
+    <p class="mb-4 text-sm text-texto-suave">
+      A exclusão definitiva exige primeiro gerar e confirmar a exportação estruturada da base completa do órgão.
+    </p>
+    <form method="post" class="mb-5">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="confirmar_exportacao">
+      {% include "componentes/botao.html" with texto="Gerar e confirmar exportação completa (ZIP)" variante="primario" tipo="submit" %}
+    </form>
+    {% if protocolos %}
+      <ul class="space-y-2 text-sm">
+        {% for prot in protocolos %}
+          <li class="flex flex-wrap items-center justify-between gap-2 rounded-componente border border-borda bg-fundo-suave px-4 py-3">
+            <div>
+              <p class="font-semibold text-texto">Protocolo #{{ prot.id }} · SHA-256: {{ prot.exportacao_sha256|slice:":16" }}…</p>
+              <p class="text-xs text-texto-suave">Exportada em {{ prot.exportacao_confirmada_em|date:"d/m/Y H:i" }}</p>
+            </div>
+            {% if prot.exclusao_executada_em %}
+              {% include "componentes/selo.html" with texto="Excluída" tom="neutro" %}
+            {% else %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="executar_exclusao">
+                <input type="hidden" name="protocolo_id" value="{{ prot.id }}">
+                {% include "componentes/botao.html" with texto="Executar exclusão e gerar termo PDF" variante="perigo" tipo="submit" %}
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

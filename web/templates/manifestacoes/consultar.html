@@ -1,0 +1,132 @@
+{% extends "base_portal.html" %}
+{% block titulo %}Consultar protocolo · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="mx-auto max-w-3xl space-y-6">
+  <section class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+    <h1 class="mb-2 text-2xl font-bold text-marca-escura">Consultar protocolo</h1>
+    <p class="mb-4 text-sm text-texto-suave">
+      Informe o número do protocolo e o código de acesso gerado no momento do registro.
+    </p>
+
+    {% if sucesso %}
+      {% include "componentes/alerta.html" with tipo="sucesso" texto=sucesso %}
+    {% endif %}
+    {% if erro %}
+      {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+    {% endif %}
+
+    <form method="post" action="{% url 'portal_consultar' slug=orgao_objeto.slug %}" novalidate>
+      {% csrf_token %}
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {% include "componentes/campo.html" with campo=form.protocolo %}
+        {% include "componentes/campo.html" with campo=form.codigo_acesso %}
+      </div>
+      <div class="mt-2">
+        {% include "componentes/botao.html" with texto="Consultar" variante="primario" tipo="submit" %}
+      </div>
+    </form>
+  </section>
+
+  {% if resultado %}
+    <section class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-marca-escura">Protocolo {{ resultado.manifestacao.protocolo }}</h2>
+          <p class="text-sm text-texto-suave">{{ resultado.manifestacao.assunto.nome }}</p>
+        </div>
+        {% include "componentes/selo.html" with texto=resultado.status_exibido tom="info" %}
+      </div>
+
+      <dl class="mb-6 grid grid-cols-1 gap-3 rounded-componente border border-borda bg-fundo-suave p-4 sm:grid-cols-3">
+        <div>
+          <dt class="text-xs font-semibold uppercase text-texto-suave">Tipo</dt>
+          <dd class="text-sm font-medium text-texto">{{ resultado.manifestacao.get_tipo_display }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase text-texto-suave">Regime</dt>
+          <dd class="text-sm font-medium text-texto">{{ resultado.manifestacao.get_fluxo_display }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase text-texto-suave">Prazo final vigente</dt>
+          <dd class="text-sm font-medium text-texto">{{ resultado.prazo_final|date:"d/m/Y" }}</dd>
+        </div>
+      </dl>
+
+      <h3 class="mb-3 text-base font-semibold text-texto">Histórico de trâmites</h3>
+      {% include "componentes/linha_tempo.html" with eventos=eventos %}
+
+      {% if form_complemento %}
+        <div class="mt-6 border-t border-borda pt-5">
+          <h3 class="mb-2 text-base font-semibold text-marca-escura">Enviar complementação</h3>
+          <form method="post" action="{% url 'portal_complementar' slug=orgao_objeto.slug %}" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {{ form_complemento.protocolo }}
+            {{ form_complemento.codigo_acesso }}
+            {% include "componentes/campo.html" with campo=form_complemento.texto %}
+            <div class="mb-4">
+              <label for="id_anexos_comp" class="mb-1 block text-sm font-medium text-texto">Anexos adicionais (opcional)</label>
+              <input id="id_anexos_comp" name="anexos" type="file" multiple class="block w-full rounded-componente border border-borda bg-fundo px-3 py-2 text-sm text-texto">
+            </div>
+            {% include "componentes/botao.html" with texto="Enviar complementação" variante="primario" tipo="submit" %}
+          </form>
+        </div>
+      {% endif %}
+
+      {% if resultado.recursos %}
+        <div class="mt-6 border-t border-borda pt-5">
+          <h3 class="mb-3 text-base font-semibold text-marca-escura">Recursos LAI registrados</h3>
+          <ul class="space-y-3">
+            {% for rec in resultado.recursos %}
+              <li class="rounded-componente border border-borda bg-fundo-suave p-4 text-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <strong>{{ rec.instancia }}ª instância</strong>
+                  {% include "componentes/selo.html" with texto=rec.get_situacao_display tom="info" %}
+                </div>
+                <p class="mt-1 text-texto">{{ rec.justificativa }}</p>
+                {% if rec.decisao_texto %}
+                  <p class="mt-2 border-t border-borda pt-2 text-xs text-texto-suave">
+                    Decisão da autoridade: {{ rec.decisao_texto }}
+                  </p>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {% if form_recurso %}
+        <div class="mt-6 border-t border-borda pt-5">
+          <h3 class="mb-2 text-base font-semibold text-marca-escura">
+            Interpor recurso LAI ({{ resultado.recurso_elegibilidade.instancia }}ª instância)
+          </h3>
+          <p class="mb-3 text-xs text-texto-suave">
+            Prazo legal até {{ resultado.recurso_elegibilidade.data_limite|date:"d/m/Y" }}.
+          </p>
+          <form method="post" action="{% url 'portal_recorrer' slug=orgao_objeto.slug %}" data-form-recurso novalidate>
+            {% csrf_token %}
+            {{ form_recurso.protocolo }}
+            {{ form_recurso.codigo_acesso }}
+            {% include "componentes/campo.html" with campo=form_recurso.justificativa %}
+            {% include "componentes/botao.html" with texto="Interpor recurso LAI" variante="primario" tipo="submit" %}
+          </form>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+  {% if resultado %}
+    <section class="rounded-componente border border-borda bg-fundo p-6 shadow-sm space-y-3">
+      <h3 class="text-base font-semibold text-marca-escura">Reiterar manifestação (1 clique)</h3>
+      {% if reiteracao_msg %}
+        {% include "componentes/alerta.html" with tipo="sucesso" texto=reiteracao_msg %}
+      {% endif %}
+      <form method="post" class="flex flex-wrap items-center gap-3">
+        {% csrf_token %}
+        <input type="hidden" name="protocolo" value="{{ protocolo_consulta }}">
+        <input type="hidden" name="codigo_acesso" value="{{ codigo_consulta }}">
+        <input type="hidden" name="acao_portal" value="reiterar">
+        {% include "componentes/botao.html" with texto="Reiterar demanda" variante="secundario" tipo="submit" %}
+      </form>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

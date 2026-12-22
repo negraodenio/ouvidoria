@@ -1,0 +1,47 @@
+{% extends "base_portal.html" %}
+{% block titulo %}Carta de Serviços · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<section class="mx-auto max-w-3xl rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+  <h1 class="mb-2 text-2xl font-bold text-marca-escura">Carta de Serviços ao Usuário</h1>
+  <p class="mb-4 text-sm text-texto-suave">
+    Prazos oficiais e serviços públicos de {{ orgao.nome }} conforme a Lei 13.460/2017 e a Lei 12.527/2011 (LAI).
+  </p>
+
+  {% if config.link_carta_servicos %}
+    <div class="mb-6">
+      <a
+        href="{{ config.link_carta_servicos }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center rounded-componente bg-marca px-4 py-2 text-sm font-semibold text-white hover:bg-marca-escura focus:outline-2 focus:outline-offset-2 focus:outline-marca"
+      >
+        Acessar Carta de Serviços oficial
+      </a>
+    </div>
+  {% endif %}
+
+  <dl class="mb-6 grid grid-cols-1 gap-4 rounded-componente border border-borda bg-fundo-suave p-4 sm:grid-cols-2">
+    <div>
+      <dt class="text-xs font-semibold uppercase text-texto-suave">Prazo de Ouvidoria</dt>
+      <dd class="mt-1 text-base font-semibold text-texto">
+        {{ config.prazo_ouvidoria_dias }} dias {{ config.get_contagem_dias_display|lower }}
+      </dd>
+    </div>
+    <div>
+      <dt class="text-xs font-semibold uppercase text-texto-suave">Prazo de Acesso à Informação (LAI)</dt>
+      <dd class="mt-1 text-base font-semibold text-texto">
+        {{ config.prazo_lai_dias }} dias {{ config.get_contagem_dias_display|lower }}
+      </dd>
+    </div>
+  </dl>
+
+  {% if assuntos %}
+    <h2 class="mb-3 text-lg font-semibold text-marca-escura">Assuntos disponíveis</h2>
+    <ul class="space-y-2 text-sm">
+      {% for assunto in assuntos %}
+        <li class="rounded-componente border border-borda px-3 py-2 text-texto">{{ assunto.nome }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>
+{% endblock %}

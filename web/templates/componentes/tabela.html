@@ -1,0 +1,21 @@
+{% comment %}
+Tabela acessível. Uso: include with legenda="..." cabecalhos=lista linhas=lista_de_listas
+Célula: texto simples; {"texto":..,"href":..} vira link; {"texto":..} ou {"texto":..,"tom":..} vira selo.
+{% endcomment %}
+<div class="overflow-x-auto rounded-componente border border-gray-200">
+  <table class="w-full text-left text-sm">
+    <caption class="sr-only">{{ legenda }}</caption>
+    <thead class="bg-fundo-suave text-xs uppercase tracking-wide text-texto-suave">
+      <tr>{% for c in cabecalhos %}<th scope="col" class="px-4 py-3 font-semibold">{{ c }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      {% for linha in linhas %}<tr class="hover:bg-fundo-suave">
+        {% for c in linha %}<td class="px-4 py-3 align-middle">
+          {% if c.href %}<a href="{{ c.href }}" class="font-semibold text-marca underline-offset-4 hover:underline">{{ c.texto }}</a>
+          {% elif c.texto %}{% include "componentes/selo.html" with texto=c.texto tom=c.tom %}
+          {% else %}{{ c }}{% endif %}
+        </td>{% endfor %}
+      </tr>{% empty %}<tr><td colspan="{{ cabecalhos|length }}">{% include "componentes/estado_vazio.html" with texto="Nenhum registro encontrado." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>

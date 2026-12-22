@@ -1,0 +1,34 @@
+schema: spec-driven
+
+context: |
+  Language: pt-BR
+  All artifacts must be written in pt-BR.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Produto: SaaS multi-órgão de ouvidoria, e-SIC/LAI e canal de denúncias para prefeituras,
+  câmaras, conselhos profissionais e estatais. Stack: Django 5.2 + Postgres (Supabase, São Paulo),
+  Tailwind 4, HTMX, Alpine.js, serviço de IA em FastAPI. Contexto completo em docs/SPEC.md;
+  regras de trabalho em AGENTS.md.
+
+rules:
+  proposal:
+    - Cite a seção de docs/SPEC.md de onde a mudança vem.
+    - Diga sempre o que fica fora desta mudança.
+  specs:
+    - Todo requisito começa com um código no nome (RF- funcional, RN- regra de negócio, RNF- não funcional) seguido da sigla da capacidade, ex. "RN-PRZ-03 Dias úteis e feriados".
+    - Nunca reutilize um código removido.
+    - Cenários com GIVEN, WHEN e THEN concretos (datas, papéis, valores), testáveis por pytest ou Playwright.
+    - Base legal (lei e artigo) no texto do requisito quando houver.
+  design:
+    - Liste migrações, mudanças de RLS ou de papel e dependências novas; todas pedem aprovação do Carlos.
+  tasks:
+    - A primeira tarefa transforma todos os cenários em testes que falham.
+    - Tarefas de no máximo meio dia; cada uma cita os códigos de requisito que atende.
+
+operations:
+  apply:
+    guidance:
+      - Uma tarefa por sessão, com contexto limpo.
+      - Pare e pergunte diante de requisito ambíguo; não invente regra de negócio.
+  archive:
+    guidance:
+      - Só arquive depois do aceite do Carlos na demo de sexta.

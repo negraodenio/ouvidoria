@@ -1,0 +1,12 @@
+{% comment %}Grupo de opções (rádio) acessível: fieldset + legend. Uso: include with campo=form.tipo colunas=2{% endcomment %}
+<fieldset class="mb-5">
+  <legend class="mb-2 block font-semibold text-texto">{{ campo.label }}{% if campo.field.required %} <span class="text-perigo" aria-hidden="true">*</span><span class="sr-only">(obrigatório)</span>{% endif %}</legend>
+  {% if campo.help_text %}<p class="mb-2 text-sm text-texto-suave">{{ campo.help_text }}</p>{% endif %}
+  <div class="grid gap-2 {% if colunas == 3 %}sm:grid-cols-3{% elif colunas == 2 %}sm:grid-cols-2{% endif %}">
+    {% for op in campo %}
+    <label for="{{ op.id_for_label }}" class="flex cursor-pointer items-start gap-3 rounded-componente border border-borda p-3 hover:border-marca has-[:checked]:border-2 has-[:checked]:border-marca has-[:checked]:bg-marca-clara">
+      {{ op.tag }}<span class="text-texto">{{ op.choice_label }}</span>
+    </label>
+    {% endfor %}
+  </div>
+</fieldset>

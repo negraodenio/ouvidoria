@@ -1,0 +1,38 @@
+# Blueprint do Render. Atenção: o Render não tem região no Brasil (ver docs/decisoes/0001-stack.md).
+# Os dados ficam no Supabase (região São Paulo); aqui só roda a aplicação.
+services:
+  - type: web
+    name: ouvidoria-web
+    runtime: docker
+    dockerContext: ./web
+    dockerfilePath: ./web/Dockerfile
+    plan: starter            # sem hibernação; exigido para o SLA dos editais
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL     # Supabase, pooler em modo session, sslmode=require
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: IA_CHAVE_INTERNA
+        sync: false
+      - key: IA_URL
+        sync: false
+
+  - type: pserv              # serviço privado: só o web acessa
+    name: ouvidoria-ia
+    runtime: docker
+    dockerContext: ./services/ia
+    dockerfilePath: ./services/ia/Dockerfile
+    plan: starter
+    envVars:
+      - key: IA_CHAVE_INTERNA
+        sync: false
+      - key: IA_PROVEDOR
+        value: nenhum
+
+# O worker de prazos e notificações (cron) entra na E4.

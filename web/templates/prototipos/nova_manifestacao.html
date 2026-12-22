@@ -1,0 +1,26 @@
+{% extends "base_portal.html" %}
+{% block titulo %}Nova manifestação{% endblock %}
+{% block conteudo %}
+<nav aria-label="Etapas" class="mb-6">
+  <ol class="flex flex-wrap gap-2 text-sm">
+    {% for e in etapas %}<li class="flex items-center gap-2 rounded-full px-3 py-1 {% if e.atual %}bg-marca font-semibold text-white{% elif e.feita %}bg-marca-clara text-marca{% else %}bg-fundo-suave text-texto-suave{% endif %}" {% if e.atual %}aria-current="step"{% endif %}>{{ forloop.counter }}. {{ e.nome }}</li>{% endfor %}
+  </ol>
+</nav>
+<div class="grid gap-8 lg:grid-cols-3">
+  <form class="lg:col-span-2" method="post" enctype="multipart/form-data" action="/prototipos/confirmacao">
+    {% csrf_token %}
+    <h1 class="mb-6 text-2xl font-semibold">Conte o que aconteceu</h1>
+    {% include "componentes/campo_opcoes.html" with campo=form.tipo colunas=3 %}
+    {% include "componentes/campo.html" with campo=form.assunto %}
+    {% include "componentes/campo.html" with campo=form.relato %}
+    {% include "componentes/campo.html" with campo=form.local %}
+    {% include "componentes/campo.html" with campo=form.anexos %}
+    {% include "componentes/campo_opcoes.html" with campo=form.identificacao colunas=3 %}
+    <div class="mt-6 flex gap-3">{% include "componentes/botao.html" with texto="Continuar" tipo="submit" %}{% include "componentes/botao.html" with texto="Voltar" variante="secundario" %}</div>
+  </form>
+  <aside class="space-y-4">
+    {% include "componentes/alerta.html" with texto="Denúncias são sigilosas por padrão: só a ouvidoria vê quem você é." %}
+    <div class="rounded-componente border border-gray-200 p-4 text-sm"><p class="font-semibold">Prazo de resposta</p><p class="mt-1 text-texto-suave">Até 30 dias, prorrogáveis uma vez por mais 30 (Lei 13.460/2017).</p></div>
+  </aside>
+</div>
+{% endblock %}

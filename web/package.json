@@ -1,0 +1,17 @@
+{
+  "name": "ouvidoria-web-assets",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i assets/entrada.css -o static/css/app.css --minify",
+    "css:watch": "tailwindcss -i assets/entrada.css -o static/css/app.css --watch",
+    "vendor": "cp node_modules/htmx.org/dist/htmx.min.js static/vendor/ && cp node_modules/alpinejs/dist/cdn.min.js static/vendor/alpine.min.js && cp node_modules/cytoscape/dist/cytoscape.min.js static/vendor/"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "alpinejs": "^3.14.0",
+    "axe-core": "^4.10.2",
+    "cytoscape": "^3.35.1",
+    "htmx.org": "^2.0.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

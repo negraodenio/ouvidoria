@@ -1,0 +1,26 @@
+{% extends "base_portal.html" %}
+{% block titulo %}Ouvidoria – {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<section class="rounded-componente bg-marca-clara px-6 py-10 md:px-10">
+  <h1 class="text-3xl font-semibold text-texto md:text-4xl">Fale com a Prefeitura</h1>
+  <p class="mt-3 max-w-2xl text-lg text-texto">Registre uma reclamação, denúncia, sugestão ou elogio, peça uma informação pública e acompanhe tudo pelo número de protocolo.</p>
+  <form class="mt-6 flex max-w-xl flex-col gap-2 sm:flex-row" action="#">
+    <label for="busca-protocolo" class="sr-only">Número do protocolo</label>
+    <input id="busca-protocolo" placeholder="Número do protocolo" class="flex-1 rounded-componente border border-borda bg-fundo px-3 py-2">
+    {% include "componentes/botao.html" with texto="Acompanhar" tipo="submit" %}
+  </form>
+</section>
+<section aria-labelledby="t-servicos" class="mt-10">
+  <h2 id="t-servicos" class="mb-4 text-xl font-semibold">O que você precisa?</h2>
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% include "componentes/cartao.html" with titulo="Nova manifestação" texto="Reclamação, denúncia, sugestão, elogio ou solicitação." icone="+" href="/prototipos/nova" %}
+    {% include "componentes/cartao.html" with titulo="Pedir informação" texto="Acesso à informação pública (Lei 12.527/2011)." icone="i" %}
+    {% include "componentes/cartao.html" with titulo="Acompanhar protocolo" texto="Veja o andamento e responda pedidos de complemento." icone="#" %}
+    {% include "componentes/cartao.html" with titulo="Carta de Serviços" texto="Serviços da Prefeitura, requisitos e prazos." icone="C" %}
+  </div>
+</section>
+<section aria-labelledby="t-numeros" class="mt-10 grid gap-4 sm:grid-cols-3">
+  <h2 id="t-numeros" class="sr-only">A ouvidoria em números</h2>
+  {% for n in numeros %}<div class="rounded-componente border border-gray-200 p-5"><p class="text-3xl font-semibold text-marca">{{ n.valor }}</p><p class="text-sm text-texto-suave">{{ n.rotulo }}</p></div>{% endfor %}
+</section>
+{% endblock %}

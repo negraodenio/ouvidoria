@@ -1,0 +1,68 @@
+{% extends "base_portal.html" %}
+{% block titulo %}{{ orgao.nome }} · Ouvidoria Pública{% endblock %}
+{% block conteudo %}
+<section class="mb-8 rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+  <h1 class="mb-2 text-2xl font-bold text-marca-escura">Ouvidoria e Acesso à Informação — {{ orgao.nome }}</h1>
+  <p class="text-base text-texto-suave">
+    Registre reclamações, denúncias, solicitações, sugestões, elogios ou pedidos de acesso à informação (LAI) com transparência e acompanhamento por protocolo.
+  </p>
+</section>
+
+<div class="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+  <section class="flex flex-col justify-between rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+    <div>
+      <h2 class="mb-2 text-lg font-semibold text-marca-escura">Nova manifestação</h2>
+      <p class="mb-4 text-sm text-texto-suave">
+        Envie sua demanda de ouvidoria (prazo legal de {{ config.prazo_ouvidoria_dias }} dias) ou pedido LAI (prazo de {{ config.prazo_lai_dias }} dias).
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'portal_nova_manifestacao' slug=orgao_objeto.slug %}" class="inline-flex items-center justify-center rounded-componente bg-marca px-4 py-2 text-sm font-semibold text-white hover:bg-marca-escura focus:outline-2 focus:outline-offset-2 focus:outline-marca">
+        Registrar agora
+      </a>
+      <a href="{% url 'portal_nova_manifestacao' slug=orgao_objeto.slug %}?tipo=pedido_informacao" class="inline-flex items-center justify-center rounded-componente border border-borda bg-fundo px-4 py-2 text-sm font-semibold text-marca hover:bg-fundo-suave focus:outline-2 focus:outline-offset-2 focus:outline-marca">
+        Pedido LAI
+      </a>
+    </div>
+  </section>
+
+  <section class="flex flex-col justify-between rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+    <div>
+      <h2 class="mb-2 text-lg font-semibold text-marca-escura">Acompanhar protocolo</h2>
+      <p class="mb-4 text-sm text-texto-suave">
+        Consulte o andamento, prazos e envie complementações usando o número do protocolo e o código de acesso.
+      </p>
+    </div>
+    <div>
+      <a href="{% url 'portal_consultar' slug=orgao_objeto.slug %}" class="inline-flex items-center justify-center rounded-componente border border-borda bg-fundo px-4 py-2 text-sm font-semibold text-marca hover:bg-fundo-suave focus:outline-2 focus:outline-offset-2 focus:outline-marca">
+        Consultar protocolo
+      </a>
+    </div>
+  </section>
+
+  <section class="flex flex-col justify-between rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+    <div>
+      <h2 class="mb-2 text-lg font-semibold text-marca-escura">Carta de Serviços</h2>
+      <p class="mb-4 text-sm text-texto-suave">
+        Conheça os serviços prestados por {{ orgao.nome }}, requisitos, horários e canais oficiais de atendimento.
+      </p>
+    </div>
+    <div>
+      <a href="{{ url_carta_servicos }}" class="inline-flex items-center justify-center rounded-componente border border-borda bg-fundo px-4 py-2 text-sm font-semibold text-marca hover:bg-fundo-suave focus:outline-2 focus:outline-offset-2 focus:outline-marca">
+        Acessar Carta de Serviços
+      </a>
+    </div>
+  </section>
+</div>
+
+{% if assuntos_destaque %}
+<section class="rounded-componente border border-borda bg-fundo-suave p-5">
+  <h2 class="mb-3 text-base font-semibold text-texto">Principais assuntos atendidos</h2>
+  <ul class="flex flex-wrap gap-2">
+    {% for assunto in assuntos_destaque %}
+      <li class="rounded-componente border border-borda bg-fundo px-3 py-1 text-sm text-texto">{{ assunto.nome }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

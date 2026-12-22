@@ -1,0 +1,14 @@
+{% extends "base_portal.html" %}
+{% block titulo %}Manifestação registrada{% endblock %}
+{% block conteudo %}
+<div class="mx-auto max-w-xl text-center">
+  {% include "componentes/alerta.html" with tipo="sucesso" texto="Sua manifestação foi registrada." %}
+  <p class="mt-4 text-texto-suave">Guarde estes dados para acompanhar:</p>
+  <dl class="mt-4 grid grid-cols-2 gap-4">
+    <div class="rounded-componente border-2 border-marca p-4"><dt class="text-sm text-texto-suave">Protocolo</dt><dd class="text-2xl font-semibold tracking-wide">2026000187</dd></div>
+    <div class="rounded-componente border-2 border-marca p-4"><dt class="text-sm text-texto-suave">Código de acesso</dt><dd class="text-2xl font-semibold tracking-widest">K7Q2-M9XA</dd></div>
+  </dl>
+  <p class="mt-4 text-sm text-texto-suave">Enviamos uma cópia para o seu e-mail. Prazo de resposta: <strong class="text-texto">09/01/2027</strong>.</p>
+  <div class="mt-6 flex justify-center gap-3">{% include "componentes/botao.html" with texto="Acompanhar agora" %}{% include "componentes/botao.html" with texto="Imprimir comprovante" variante="secundario" %}</div>
+</div>
+{% endblock %}

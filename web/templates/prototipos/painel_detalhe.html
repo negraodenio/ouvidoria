@@ -1,0 +1,42 @@
+{% extends "base_painel.html" %}
+{% block titulo %}Manifestação 2026000142{% endblock %}
+{% block conteudo %}
+<p class="text-sm"><a href="/prototipos/fila" class="text-marca underline-offset-4 hover:underline">← Fila</a></p>
+<div class="mt-2 mb-6 flex flex-wrap items-center gap-3">
+  <h1 class="text-2xl font-semibold">Reclamação 2026000142</h1>
+  {% include "componentes/selo.html" with texto="No setor: Obras" tom="info" %}
+  {% include "componentes/selo.html" with texto="Sigilosa" %}
+  {% include "componentes/selo.html" with texto="WhatsApp" %}
+</div>
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section aria-labelledby="t-relato" class="rounded-componente border border-gray-200 bg-fundo p-5">
+      <h2 id="t-relato" class="font-semibold">Relato</h2>
+      <p class="mt-2 text-texto">Há três semanas existe um buraco grande na Rua das Acácias, em frente ao número 210, perto da escola. Dois motociclistas já caíram. Já liguei para a Prefeitura e não resolveram.</p>
+      <p class="mt-3 text-sm text-texto-suave">Assunto: Vias públicas – buracos · Local: Rua das Acácias, 210 – Centro · 2 anexos (fotos)</p>
+    </section>
+    <section aria-labelledby="t-tramites" class="rounded-componente border border-gray-200 bg-fundo p-5">
+      <h2 id="t-tramites" class="mb-4 font-semibold">Trâmites</h2>
+      {% include "componentes/linha_tempo.html" with eventos=eventos %}
+    </section>
+    <section aria-labelledby="t-vinculos" class="rounded-componente border border-gray-200 bg-fundo p-5">
+      <div class="mb-3 flex items-center justify-between"><h2 id="t-vinculos" class="font-semibold">Vínculos</h2>{% include "componentes/botao.html" with texto="Vincular manifestação" variante="link" %}</div>
+      {% include "componentes/alerta.html" with tipo="aviso" texto="2 vínculos sugeridos: mesmo endereço (2026000098) e mesmo manifestante (2026000171). Revise antes de aceitar." %}
+      {% include "componentes/grafo_vinculos.html" with grafo_id="grafo" dados=grafo %}
+    </section>
+    {% include "componentes/tramitar.html" with setores=setores colaboradores=colaboradores entes=entes %}
+    {% include "componentes/mensagens_internas.html" with mensagens=mensagens %}
+    <section aria-labelledby="t-resposta" class="rounded-componente border border-gray-200 bg-fundo p-5">
+      <h2 id="t-resposta" class="mb-3 font-semibold">Responder ao cidadão</h2>
+      {% include "componentes/campo.html" with campo=form_resposta.modelo %}
+      {% include "componentes/campo.html" with campo=form_resposta.texto %}
+      <div class="flex flex-wrap gap-2">{% include "componentes/botao.html" with texto="Enviar resposta conclusiva" %}{% include "componentes/botao.html" with texto="Resposta intermediária" variante="secundario" %}{% include "componentes/botao.html" with texto="Pedir complementação" variante="secundario" %}</div>
+    </section>
+  </div>
+  <aside class="space-y-4">
+    {% include "componentes/prazo.html" with limite="07/01/2027" situacao="Faltam 28 dias" tom="sucesso" base="30 dias corridos · Lei 13.460/2017, art. 16" %}
+    {% include "componentes/sugestao_ia.html" with sugestao=sugestao %}
+    <div class="rounded-componente border border-gray-200 bg-fundo p-4"><p class="mb-3 font-semibold">Ações</p><div class="flex flex-col gap-2">{% include "componentes/botao.html" with texto="Encaminhar a outro setor" variante="secundario" %}{% include "componentes/botao.html" with texto="Prorrogar prazo" variante="secundario" %}{% include "componentes/botao.html" with texto="Arquivar" variante="perigo" %}</div></div>
+  </aside>
+</div>
+{% endblock %}

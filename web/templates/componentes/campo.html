@@ -1,0 +1,20 @@
+{% comment %}
+Campo de formulário acessível: rótulo, ajuda e erro ligados ao campo por aria-describedby.
+Uso: {% include "componentes/campo.html" with campo=form.email %}
+{% endcomment %}
+{% load base_visual %}
+{% with id=campo.id_for_label %}
+<div class="mb-5">
+  <label for="{{ id }}" class="mb-1 block font-semibold text-texto">
+    {{ campo.label }}{% if campo.field.required %} <span class="text-perigo" aria-hidden="true">*</span><span class="sr-only">(obrigatório)</span>{% endif %}
+  </label>
+  {% if campo.help_text %}<p id="{{ id }}-ajuda" class="mb-1 text-sm text-texto-suave">{{ campo.help_text }}</p>{% endif %}
+  <div class="[&>input]:w-full [&>select]:w-full [&>textarea]:w-full [&>*]:rounded-componente [&>*]:border [&>*]:px-3 [&>*]:py-2
+    {% if campo.errors %}[&>*]:border-2 [&>*]:border-perigo{% else %}[&>*]:border-borda{% endif %}">
+    {{ campo|com_aria }}
+  </div>
+  {% if campo.errors %}
+    <p id="{{ id }}-erro" class="mt-1 text-sm font-semibold text-perigo" role="alert">{{ campo.errors|first }}</p>
+  {% endif %}
+</div>
+{% endwith %}

@@ -1,0 +1,11 @@
+{% comment %}
+Selo de status ou semáforo de prazo. Sempre com texto (cor nunca é a única informação, WCAG 1.4.1).
+Uso: {% include "componentes/selo.html" with texto="No prazo" tom="sucesso" %}
+Tons: neutro (padrão), sucesso, aviso, perigo, info.
+{% endcomment %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold
+  {% if tom == 'sucesso' %}bg-green-100 text-green-900
+  {% elif tom == 'aviso' %}bg-yellow-100 text-yellow-900
+  {% elif tom == 'perigo' %}bg-red-100 text-red-900
+  {% elif tom == 'info' %}bg-blue-100 text-blue-900
+  {% else %}bg-gray-100 text-gray-900{% endif %}">{{ texto }}</span>

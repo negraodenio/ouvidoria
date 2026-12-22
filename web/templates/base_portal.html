@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block html_attrs %}{% if estilo_orgao %}style="{{ estilo_orgao }}"{% endif %}{% endblock %}
+{% block corpo %}
+<div class="flex min-h-screen flex-col">
+  {% include "componentes/barra_acessibilidade.html" %}
+  {% include "componentes/cabecalho_orgao.html" with orgao=orgao menu=menu %}
+  <main id="conteudo" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{% block conteudo %}{% endblock %}</main>
+  {% include "componentes/rodape_orgao.html" with orgao=orgao %}
+</div>
+{% endblock %}

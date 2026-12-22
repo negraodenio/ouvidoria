@@ -1,0 +1,75 @@
+{% extends "base_portal.html" %}
+{% block titulo %}Pesquisa de satisfação · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="mx-auto max-w-2xl space-y-6">
+  <h1 class="text-2xl font-bold text-marca-escura">Pesquisa de satisfação</h1>
+
+  {% if token_invalido %}
+    {% include "componentes/alerta.html" with tipo="perigo" texto="Link da pesquisa inválido ou não localizado para este órgão." %}
+  {% else %}
+    <div class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-marca-escura">
+        Protocolo {{ pesquisa.manifestacao.protocolo }}
+      </h2>
+      <p class="mt-1 text-sm text-texto-suave">
+        Assunto: {{ pesquisa.manifestacao.assunto.nome }}
+      </p>
+
+      {% if sucesso %}
+        <div class="mt-4">
+          {% include "componentes/alerta.html" with tipo="sucesso" texto=sucesso %}
+        </div>
+      {% endif %}
+      {% if aviso %}
+        <div class="mt-4">
+          {% include "componentes/alerta.html" with tipo="aviso" texto=aviso %}
+        </div>
+      {% endif %}
+      {% if erro %}
+        <div class="mt-4">
+          {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+        </div>
+      {% endif %}
+
+      {% if pesquisa.respondido_em %}
+        <section class="mt-5 space-y-3 rounded-componente border border-borda bg-fundo-suave p-4" data-pesquisa-respondida aria-labelledby="t-avaliacao-salva">
+          <h3 id="t-avaliacao-salva" class="text-base font-semibold text-texto">Avaliação registrada</h3>
+          <dl class="space-y-2 text-sm">
+            <div class="flex flex-wrap justify-between gap-2">
+              <dt class="font-semibold text-texto-suave">Nota atribuída</dt>
+              <dd class="font-semibold text-texto">{{ pesquisa.nota }} de 5</dd>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2">
+              <dt class="font-semibold text-texto-suave">Demanda resolvida</dt>
+              <dd>
+                {% if pesquisa.resolvido %}
+                  {% include "componentes/selo.html" with texto="Sim" tom="sucesso" %}
+                {% else %}
+                  {% include "componentes/selo.html" with texto="Não" tom="aviso" %}
+                {% endif %}
+              </dd>
+            </div>
+            {% if pesquisa.comentario %}
+              <div>
+                <dt class="font-semibold text-texto-suave">Comentário</dt>
+                <dd class="mt-1 whitespace-pre-line text-texto">{{ pesquisa.comentario }}</dd>
+              </div>
+            {% endif %}
+          </dl>
+          <p class="text-xs text-texto-suave">
+            Respondida em {{ pesquisa.respondido_em|date:"d/m/Y H:i" }}. Este link aceita somente uma avaliação.
+          </p>
+        </section>
+      {% elif form %}
+        <form method="post" class="mt-5" data-form-pesquisa novalidate>
+          {% csrf_token %}
+          {% include "componentes/campo.html" with campo=form.nota %}
+          {% include "componentes/campo.html" with campo=form.resolvido %}
+          {% include "componentes/campo.html" with campo=form.comentario %}
+          {% include "componentes/botao.html" with texto="Enviar avaliação" variante="primario" tipo="submit" %}
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

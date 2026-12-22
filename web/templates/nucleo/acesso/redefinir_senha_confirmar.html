@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Nova senha · VOX.ia{% endblock %}
+{% block conteudo %}
+<section class="mx-auto max-w-md rounded-componente border border-gray-200 bg-fundo p-6 shadow-sm">
+  <h1 class="mb-2 text-2xl font-bold text-marca-escura">Definir nova senha</h1>
+
+  {% if erro %}
+    {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+  {% endif %}
+
+  {% if token_invalido %}
+    <p class="mt-4 text-sm text-texto-suave">
+      <a href="{% url 'redefinir_senha_solicitar' %}" class="text-marca underline underline-offset-4 hover:text-marca-escura">Solicitar um novo link de redefinição</a>
+    </p>
+  {% else %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "componentes/campo.html" with campo=form.nova_senha %}
+      {% include "componentes/campo.html" with campo=form.confirmacao_senha %}
+      {% include "componentes/botao.html" with texto="Salvar nova senha" variante="primario" tipo="submit" %}
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

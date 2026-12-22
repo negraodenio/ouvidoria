@@ -1,0 +1,11 @@
+{% comment %}Linha do tempo de trâmites. Uso: include with eventos=lista ({data, titulo, texto, autor, interno}){% endcomment %}
+<ol class="relative ml-3 border-l-2 border-gray-200">
+  {% for e in eventos %}
+  <li class="mb-6 ml-6">
+    <span class="absolute -left-[9px] mt-1.5 h-4 w-4 rounded-full border-2 border-fundo {% if e.interno %}bg-gray-400{% else %}bg-marca{% endif %}" aria-hidden="true"></span>
+    <p class="text-xs text-texto-suave"><time>{{ e.data }}</time> · {{ e.autor }}{% if e.interno %} · <span class="font-semibold">nota interna</span>{% endif %}</p>
+    <p class="font-semibold text-texto">{{ e.titulo }}</p>
+    {% if e.texto %}<p class="mt-1 text-sm text-texto">{{ e.texto }}</p>{% endif %}
+  </li>
+  {% endfor %}
+</ol>

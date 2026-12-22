@@ -1,0 +1,24 @@
+{% extends "base_painel.html" %}
+{% block titulo %}Fluxo BPMN 2.0 · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="mx-auto max-w-5xl space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-bold text-marca-escura">Fluxo configurado (BPMN 2.0 somente leitura)</h1>
+    <a href="?formato=xml" class="rounded-componente border border-marca px-3 py-2 text-sm font-semibold text-marca">
+      Baixar XML BPMN 2.0
+    </a>
+  </div>
+
+  <section aria-labelledby="t-bpmn-view" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm space-y-4">
+    <h2 id="t-bpmn-view" class="text-lg font-semibold text-marca-escura">Visualização somente leitura</h2>
+    <p class="text-sm text-texto-suave">
+      Diagrama gerado dinamicamente a partir das etapas, unidades e prazos configurados para {{ orgao.nome }}.
+      Edição de fluxo não habilitada nesta fase.
+    </p>
+    <div id="canvas-bpmn" class="rounded-componente border border-borda bg-fundo-suave p-4 overflow-x-auto">
+      <pre class="text-xs text-texto whitespace-pre-wrap">{{ xml_bpmn }}</pre>
+    </div>
+    <p class="text-xs text-texto-suave">Compatível com BPMN 2.0 / bpmn.io (modo leitura).</p>
+  </section>
+</div>
+{% endblock %}

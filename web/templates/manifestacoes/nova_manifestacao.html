@@ -1,0 +1,206 @@
+{% extends "base_portal.html" %}
+{% block titulo %}Nova manifestação · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div
+  x-data="{
+    tipo: '{{ tipo_inicial|escapejs }}',
+    identificacao: '{{ identificacao_inicial|escapejs }}',
+    tipoPessoa: '{{ form.tipo_pessoa.value|default:'fisica'|escapejs }}',
+    geoMsg: '',
+    geoErro: '',
+    capturarLocalizacao() {
+      this.geoErro = '';
+      this.geoMsg = '';
+      if (!navigator.geolocation) {
+        this.geoErro = 'Seu navegador não possui captura automática de localização.';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          document.getElementById('id_local_lat').value = latitude.toFixed(6);
+          document.getElementById('id_local_lng').value = longitude.toFixed(6);
+          document.getElementById('id_local_precisao_metros').value = Math.round(accuracy);
+          try {
+            const resp = await fetch('{% url 'api_public_geo_reverso' slug=orgao_objeto.slug %}', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ lat: latitude, lng: longitude, precisao_metros: Math.round(accuracy) }),
+            });
+            const dados = await resp.json();
+            if (!resp.ok || !dados.precisao_valida) {
+              this.geoErro = dados.mensagem || dados.erro || 'Ajuste o endereço manualmente.';
+              return;
+            }
+            if (dados.cep) document.getElementById('id_local_cep').value = dados.cep;
+            if (dados.logradouro) document.getElementById('id_local_logradouro').value = dados.logradouro;
+            this.geoMsg = dados.confirmacao + ' (precisão aproximada de ' + Math.round(accuracy) + ' m)';
+          } catch (e) {
+            this.geoErro = 'Coordenadas capturadas; preencha o endereço para confirmar.';
+          }
+        },
+        () => {
+          this.geoErro = 'Não foi possível obter a localização do dispositivo.';
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+  }"
+  @change="
+    if ($event.target.name === 'tipo') tipo = $event.target.value;
+    if ($event.target.name === 'identificacao') identificacao = $event.target.value;
+    if ($event.target.name === 'tipo_pessoa') tipoPessoa = $event.target.value;
+  "
+  @input="
+    if ($event.target.name === 'tipo') tipo = $event.target.value;
+    if ($event.target.name === 'identificacao') identificacao = $event.target.value;
+  "
+>
+  <h1 class="mb-2 text-2xl font-bold text-marca-escura">Nova manifestação</h1>
+  <p class="mb-6 text-sm text-texto-suave">
+    Preencha as etapas abaixo. Os campos marcados com * são obrigatórios conforme a escolha de identificação.
+  </p>
+
+  {% if erro %}
+    {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" novalidate class="space-y-6">
+    {% csrf_token %}
+    {{ form.local_lat }}
+    {{ form.local_lng }}
+    {{ form.local_precisao_metros }}
+    {{ form.captcha_token }}
+
+    <section class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+      <h2 class="mb-3 text-lg font-semibold text-marca-escura">1. Tipo de manifestação</h2>
+      {% include "componentes/campo_opcoes.html" with campo=form.tipo colunas=2 %}
+
+      <div data-aviso-lai x-show="tipo === 'pedido_informacao'"{% if not tipo_lai %} x-cloak{% endif %} class="mt-3">
+        {% include "componentes/alerta.html" with tipo="aviso" texto="Pedido de Acesso à Informação (LAI — Lei 12.527/2011): exige identificação do solicitante e não permite registro anônimo." %}
+      </div>
+
+      <details class="mt-4 rounded-componente border border-borda bg-fundo-suave p-3">
+        <summary class="cursor-pointer text-sm font-semibold text-marca-escura">
+          O que significa cada tipo? (definições legais)
+        </summary>
+        <dl class="mt-3 space-y-2 text-sm">
+          {% for item in definicoes_tipos %}
+            <div>
+              <dt class="font-semibold text-texto">{{ item.rotulo }}</dt>
+              <dd class="text-texto-suave">{{ item.definicao }}</dd>
+            </div>
+          {% endfor %}
+        </dl>
+      </details>
+    </section>
+
+    <section class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+      <h2 class="mb-3 text-lg font-semibold text-marca-escura">2. Assunto e identificação</h2>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {% include "componentes/campo.html" with campo=form.assunto %}
+        {% include "componentes/campo.html" with campo=form.perfil_manifestante %}
+      </div>
+
+      {% include "componentes/campo_opcoes.html" with campo=form.identificacao colunas=1 %}
+
+      <div data-aviso-anonima x-show="identificacao === 'anonima'"{% if identificacao_inicial != 'anonima' %} x-cloak{% endif %} class="mt-3">
+        {% include "componentes/alerta.html" with tipo="aviso" texto="Na opção anônima nenhum dado pessoal é coletado, o que impede retorno individualizado direto pela ouvidoria. Se quiser resposta protegida (visível só para a ouvidoria e oculta para o setor), escolha a opção sigilosa." %}
+      </div>
+
+      <div x-show="tipo === 'pedido_informacao' && identificacao === 'anonima'" x-cloak class="mt-3">
+        {% include "componentes/alerta.html" with tipo="perigo" texto="Pedidos pela Lei 12.527/2011 (LAI) não podem ser anônimos. Escolha identificada ou sigilosa." %}
+      </div>
+
+      <div
+        x-show="identificacao === 'identificada' || identificacao === 'sigilosa'"
+        {% if identificacao_inicial != 'identificada' and identificacao_inicial != 'sigilosa' %}x-cloak{% endif %}
+        class="mt-5 border-t border-borda pt-4"
+      >
+        <h3 class="mb-3 text-base font-semibold text-marca-escura">Dados do solicitante</h3>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {% include "componentes/campo.html" with campo=form.tipo_pessoa %}
+          {% include "componentes/campo.html" with campo=form.nome %}
+          <div x-show="tipoPessoa !== 'juridica'">
+            {% include "componentes/campo.html" with campo=form.cpf %}
+          </div>
+          <div x-show="tipoPessoa === 'juridica'" x-cloak>
+            {% include "componentes/campo.html" with campo=form.cnpj %}
+          </div>
+          {% include "componentes/campo.html" with campo=form.email %}
+          {% include "componentes/campo.html" with campo=form.telefone %}
+          {% include "componentes/campo.html" with campo=form.solicitante_cep %}
+          {% include "componentes/campo.html" with campo=form.solicitante_logradouro %}
+        </div>
+
+        <div class="mt-4 rounded-componente border border-borda bg-fundo-suave p-4">
+          <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-texto-suave">
+            Termo LGPD vigente ({{ termo_lgpd.versao }})
+          </p>
+          <p class="mb-3 text-sm text-texto">{{ termo_lgpd.texto }}</p>
+          {% include "componentes/campo.html" with campo=form.aceite_lgpd %}
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+      <h2 class="mb-3 text-lg font-semibold text-marca-escura">3. Relato, local e anexos</h2>
+      {% include "componentes/campo.html" with campo=form.descricao %}
+
+      {% if campos_dinamicos %}
+        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {% for campo in campos_dinamicos %}
+            {% include "componentes/campo.html" with campo=campo %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="mt-4 rounded-componente border border-borda bg-fundo-suave p-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-texto">Local da ocorrência (opcional)</h3>
+          <button
+            type="button"
+            @click="capturarLocalizacao()"
+            class="rounded-componente border border-borda bg-fundo px-3 py-1.5 text-xs font-semibold text-marca hover:bg-marca-clara focus:outline-2 focus:outline-offset-2 focus:outline-marca"
+          >
+            Usar localização atual
+          </button>
+        </div>
+        <p x-show="geoMsg" x-text="geoMsg" x-cloak class="mb-3 text-xs font-semibold text-sucesso"></p>
+        <p x-show="geoErro" x-text="geoErro" x-cloak class="mb-3 text-xs font-semibold text-perigo"></p>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {% include "componentes/campo.html" with campo=form.local_cep %}
+          {% include "componentes/campo.html" with campo=form.local_logradouro %}
+          {% include "componentes/campo.html" with campo=form.local_complemento %}
+          {% include "componentes/campo.html" with campo=form.local_referencia %}
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <label for="id_anexos" class="mb-1 block text-sm font-medium text-texto">
+          Anexos (opcional)
+        </label>
+        <input
+          id="id_anexos"
+          name="anexos"
+          type="file"
+          multiple
+          accept="application/pdf,image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
+          class="block w-full rounded-componente border border-borda bg-fundo px-3 py-2 text-sm text-texto focus:border-marca focus:outline-2 focus:outline-marca"
+          aria-describedby="ajuda-anexos"
+        >
+        <p id="ajuda-anexos" class="mt-1 text-xs text-texto-suave">
+          Até 5 arquivos de até 10 MB cada (PDF, PNG, JPG, WEBP, GIF, MP4 ou WEBM).
+        </p>
+      </div>
+    </section>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <a href="{% url 'portal_orgao' slug=orgao_objeto.slug %}" class="text-sm font-medium text-marca underline underline-offset-4 hover:text-marca-escura">
+        Voltar ao portal
+      </a>
+      {% include "componentes/botao.html" with texto="Enviar manifestação" variante="primario" tipo="submit" %}
+    </div>
+  </form>
+</div>
+{% endblock %}

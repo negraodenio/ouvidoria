@@ -1,0 +1,12 @@
+{% comment %}
+Alerta anunciado ao leitor de tela. Uso: {% include "componentes/alerta.html" with tipo="sucesso" texto="Salvo." %}
+Tipos: info (padrão), sucesso, aviso, perigo. Perigo usa role="alert"; os demais, role="status".
+{% endcomment %}
+<div role="{% if tipo == 'perigo' %}alert{% else %}status{% endif %}"
+  class="mb-4 rounded-componente border-l-4 p-4
+  {% if tipo == 'sucesso' %}border-sucesso bg-green-50
+  {% elif tipo == 'aviso' %}border-aviso bg-yellow-50
+  {% elif tipo == 'perigo' %}border-perigo bg-red-50
+  {% else %}border-info bg-blue-50{% endif %} text-texto">
+  {{ texto }}
+</div>

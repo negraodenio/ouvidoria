@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Resposta de encaminhamento externo · VOX.ia{% endblock %}
+{% block conteudo %}
+<section class="mx-auto max-w-2xl rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+  <h1 class="mb-2 text-2xl font-bold text-marca-escura">Atendimento de encaminhamento externo</h1>
+
+  {% if token_invalido %}
+    {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+  {% elif concluido %}
+    {% include "componentes/alerta.html" with tipo="sucesso" texto="Parecer enviado com sucesso. O retorno foi encaminhado à origem e este link foi encerrado." %}
+  {% else %}
+    <p class="mb-4 text-sm text-texto-suave">
+      {{ orgao.nome }} · Protocolo {{ manif.protocolo }} · Prazo de retorno: {{ enc.prazo_final|date:"d/m/Y" }}
+    </p>
+
+    {% if erro %}
+      {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+    {% endif %}
+
+    <div class="mb-5 space-y-3 rounded-componente border border-borda bg-fundo-suave p-4">
+      <div>
+        <h2 class="text-sm font-semibold text-texto">Despacho da solicitação</h2>
+        <p class="mt-1 text-sm text-texto">{{ enc.despacho }}</p>
+      </div>
+      <div>
+        <h2 class="text-sm font-semibold text-texto">Relato (versão pseudonimizada)</h2>
+        <p class="mt-1 whitespace-pre-line text-sm text-texto">{{ texto_pseudonimizado }}</p>
+      </div>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "componentes/campo.html" with campo=form.resultado %}
+      {% include "componentes/campo.html" with campo=form.texto %}
+      <div class="mt-4">
+        {% include "componentes/botao.html" with texto="Enviar parecer" variante="primario" tipo="submit" %}
+      </div>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

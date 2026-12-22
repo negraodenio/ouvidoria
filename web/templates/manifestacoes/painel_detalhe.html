@@ -1,0 +1,286 @@
+{% extends "base_painel.html" %}
+{% block titulo %}Protocolo {{ manif.protocolo }} · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <a href="{% url 'painel_fila' %}" class="text-xs font-semibold text-marca underline underline-offset-4">Voltar para a fila</a>
+      <h1 class="mt-1 text-2xl font-bold text-marca-escura">
+        Protocolo {{ manif.protocolo }} · {{ manif.get_tipo_display }}
+      </h1>
+      <p class="text-sm text-texto-suave">
+        {{ manif.assunto.nome }} · Canal: {{ manif.get_canal_display }} · {{ manif.get_fluxo_display }}
+      </p>
+    </div>
+    <div>
+      {% include "componentes/selo.html" with texto=situacao_info.nome_exibido tom=situacao_info.tom %}
+    </div>
+  </div>
+
+  {% if sucesso %}
+    {% include "componentes/alerta.html" with tipo="sucesso" texto=sucesso %}
+  {% endif %}
+  {% if erro %}
+    {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+  {% endif %}
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div class="space-y-6 lg:col-span-2">
+      <section aria-labelledby="t-relato" class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+        <h2 id="t-relato" class="mb-2 text-lg font-semibold text-marca-escura">Relato da manifestação</h2>
+        <p class="whitespace-pre-line text-sm text-texto">{{ manif.descricao }}</p>
+
+        {% if sugestao_assunto and pode_ouvidoria and not encaminhamentos %}
+          <div class="mt-4 rounded-componente border border-borda bg-fundo-suave p-3">
+            <p class="text-sm text-texto">
+              Sugestão automática pelo assunto: encaminhar para <strong>{{ sugestao_assunto.unidade.nome }}</strong> (prazo {{ sugestao_assunto.prazo_dias }} dias).
+            </p>
+            <form method="post" class="mt-2">
+              {% csrf_token %}
+              <input type="hidden" name="operacao" value="confirmar_sugestao">
+              {% include "componentes/botao.html" with texto="Confirmar encaminhamento sugerido" variante="secundario" tipo="submit" %}
+            </form>
+          </div>
+        {% endif %}
+      </section>
+
+      <section aria-labelledby="t-timeline" class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+        <h2 id="t-timeline" class="mb-4 text-lg font-semibold text-marca-escura">Linha do tempo</h2>
+        {% include "componentes/linha_tempo.html" with eventos=eventos %}
+      </section>
+
+      <section aria-labelledby="t-mensagens" class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 id="t-mensagens" class="text-lg font-semibold text-marca-escura">Mensagens internas</h2>
+          {% include "componentes/selo.html" with texto="Não visível ao cidadão" tom="neutro" %}
+        </div>
+        {% if mensagens %}
+          <ul class="mb-4 space-y-3">
+            {% for m in mensagens %}
+              <li class="rounded-componente {% if m.minha %}bg-marca-clara{% else %}bg-fundo-suave{% endif %} p-3 text-sm">
+                <p class="text-xs text-texto-suave">
+                  {{ m.autor }} → {{ m.para }} · {{ m.data }}{% if m.lida %} · lida{% endif %}
+                </p>
+                <p class="mt-1 text-texto">{{ m.texto }}</p>
+                {% if not m.lida and not m.minha %}
+                  <form method="post" class="mt-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="operacao" value="marcar_lida">
+                    <input type="hidden" name="mensagem_id" value="{{ m.id }}">
+                    {% include "componentes/botao.html" with texto="Marcar como lida" variante="link" tipo="submit" %}
+                  </form>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        <form method="post" class="space-y-3">
+          {% csrf_token %}
+          <input type="hidden" name="operacao" value="mensagem_interna">
+          {% include "componentes/campo.html" with campo=form_mensagem.para_unidade %}
+          {% include "componentes/campo.html" with campo=form_mensagem.texto %}
+          {% include "componentes/botao.html" with texto="Enviar mensagem interna" variante="secundario" tipo="submit" %}
+        </form>
+      </section>
+    </div>
+
+    <div class="space-y-6">
+      {% include "componentes/prazo.html" with limite=manif.prazo_final|date:"d/m/Y" situacao=semaforo_info.texto tom=semaforo_info.tom %}
+
+      {% if pode_ouvidoria and not manif.prorrogada and manif.status != 'encerrada' and manif.status != 'respondida' %}
+        <section aria-labelledby="t-prorrogar" class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+          <h2 id="t-prorrogar" class="mb-2 text-base font-semibold text-marca-escura">Prorrogar prazo (única vez)</h2>
+          <form method="post" data-form-prorrogar>
+            {% csrf_token %}
+            <input type="hidden" name="operacao" value="prorrogar">
+            {% include "componentes/campo.html" with campo=form_prorrogar.justificativa %}
+            {% include "componentes/botao.html" with texto="Prorrogar prazo" variante="secundario" tipo="submit" %}
+          </form>
+        </section>
+      {% endif %}
+
+      {% if alertas_recentes %}
+        <section aria-labelledby="t-alertas" class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+          <h2 id="t-alertas" class="mb-2 text-base font-semibold text-marca-escura">Alertas de prazo</h2>
+          <ul class="space-y-1 text-xs text-texto-suave">
+            {% for al in alertas_recentes %}
+              <li>{{ al.data_referencia|date:"d/m/Y" }} · {{ al.get_nivel_display }} · {{ al.mensagem }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+
+      <section aria-labelledby="t-solicitante" class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+        <h2 id="t-solicitante" class="mb-2 text-base font-semibold text-marca-escura">Solicitante</h2>
+        {% if dados_revelados %}
+          <dl class="space-y-1 text-sm">
+            <div><dt class="text-xs text-texto-suave">Nome</dt><dd class="font-medium text-texto">{{ dados_revelados.nome }}</dd></div>
+            {% if dados_revelados.cpf %}<div><dt class="text-xs text-texto-suave">CPF</dt><dd class="text-texto">{{ dados_revelados.cpf }}</dd></div>{% endif %}
+            {% if dados_revelados.cnpj %}<div><dt class="text-xs text-texto-suave">CNPJ</dt><dd class="text-texto">{{ dados_revelados.cnpj }}</dd></div>{% endif %}
+            {% if dados_revelados.email %}<div><dt class="text-xs text-texto-suave">E-mail</dt><dd class="text-texto">{{ dados_revelados.email }}</dd></div>{% endif %}
+          </dl>
+        {% else %}
+          <p class="mb-3 text-sm text-texto-suave">{{ solicitante_visao.nome_exibido }}</p>
+          {% if solicitante_visao.pode_revelar and solicitante_visao.oculto_por_padrao %}
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="operacao" value="revelar_dados">
+              {% include "componentes/campo.html" with campo=form_revelar.motivo %}
+              {% include "componentes/botao.html" with texto="Revelar dados pessoais" variante="secundario" tipo="submit" %}
+            </form>
+          {% endif %}
+        {% endif %}
+      </section>
+
+      {% if enc_abertos_usuario and pode_registrar_parecer %}
+        <section aria-labelledby="t-parecer" class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+          <h2 id="t-parecer" class="mb-3 text-base font-semibold text-marca-escura">Responder encaminhamento</h2>
+          {% for enc in enc_abertos_usuario %}
+            <form method="post" class="mb-4 space-y-3 border-b border-borda pb-4 last:border-b-0 last:pb-0">
+              {% csrf_token %}
+              <input type="hidden" name="operacao" value="parecer">
+              <input type="hidden" name="encaminhamento_id" value="{{ enc.id }}">
+              <p class="text-xs text-texto-suave">Destino: {{ enc.para_unidade.nome }} (prazo {{ enc.prazo_final|date:"d/m/Y" }})</p>
+              {% include "componentes/campo.html" with campo=form_parecer.resultado %}
+              {% include "componentes/campo.html" with campo=form_parecer.texto %}
+              {% include "componentes/botao.html" with texto="Registrar parecer" variante="primario" tipo="submit" %}
+            </form>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      {% if pode_ouvidoria %}
+        <section aria-labelledby="t-encaminhar" class="rounded-componente border border-borda bg-fundo p-5 shadow-sm">
+          <h2 id="t-encaminhar" class="mb-3 text-base font-semibold text-marca-escura">Encaminhar para áreas / entes</h2>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="operacao" value="encaminhar">
+            {% include "componentes/campo.html" with campo=form_encaminhar.unidades %}
+            {% include "componentes/campo.html" with campo=form_encaminhar.para_pessoa %}
+            {% include "componentes/campo.html" with campo=form_encaminhar.prazo_dias %}
+            {% include "componentes/campo.html" with campo=form_encaminhar.despacho %}
+            {% include "componentes/botao.html" with texto="Encaminhar" variante="secundario" tipo="submit" %}
+          </form>
+        </section>
+
+        <section
+          aria-labelledby="t-responder"
+          class="rounded-componente border border-borda bg-fundo p-5 shadow-sm"
+          x-data="{ aplicarModelo(texto) { if (texto) document.getElementById('id_texto').value = texto; } }"
+        >
+          <h2 id="t-responder" class="mb-3 text-base font-semibold text-marca-escura">Responder ao cidadão</h2>
+          {% if modelos_disponiveis %}
+            <div class="mb-3">
+              <label for="sel_modelo_resposta" class="mb-1 block text-sm font-semibold text-texto">Aplicar modelo</label>
+              <select
+                id="sel_modelo_resposta"
+                @change="aplicarModelo($event.target.value)"
+                class="w-full rounded-componente border border-borda bg-fundo px-3 py-2 text-sm text-texto"
+              >
+                <option value="">Sem modelo</option>
+                {% for mod in modelos_disponiveis %}
+                  <option value="{{ mod.texto }}">{{ mod.titulo }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endif %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="operacao" value="responder">
+            {% include "componentes/campo.html" with campo=form_resposta.tipo %}
+            {% include "componentes/campo.html" with campo=form_resposta.texto %}
+            {% include "componentes/campo.html" with campo=form_resposta.justificativa_pendencia %}
+            {% include "componentes/botao.html" with texto="Enviar resposta" variante="primario" tipo="submit" %}
+          </form>
+        </section>
+
+        <section aria-labelledby="t-vinculos" class="rounded-componente border border-borda bg-fundo p-5 shadow-sm space-y-4">
+          <h2 id="t-vinculos" class="text-base font-semibold text-marca-escura">Vínculos entre manifestações (grafo e lista)</h2>
+          {% if grafo_vinculos.nos|length > 1 %}
+            <div id="grafo-vinculos" class="h-56 w-full rounded-componente border border-borda bg-fundo-suave" aria-label="Grafo visual de vínculos"></div>
+            {{ grafo_vinculos|json_script:"dados-grafo-vinculos" }}
+            <script src="/static/vendor/cytoscape.min.js"></script>
+            <script>
+              (function () {
+                var elDados = document.getElementById("dados-grafo-vinculos");
+                var cont = document.getElementById("grafo-vinculos");
+                if (!elDados || !cont || typeof cytoscape === "undefined") return;
+                var dados = JSON.parse(elDados.textContent);
+                var elementos = [];
+                dados.nos.forEach(function (n) {
+                  elementos.push({ data: { id: String(n.id), label: n.protocolo, cor: n.cor, url: n.url } });
+                });
+                dados.arestas.forEach(function (a, idx) {
+                  elementos.push({ data: { id: "e" + idx, source: a.origem, target: a.destino, label: a.label } });
+                });
+                var cy = cytoscape({
+                  container: cont,
+                  elements: elementos,
+                  style: [
+                    { selector: "node", style: { "background-color": "data(cor)", label: "data(label)", "font-size": "11px", color: "#111" } },
+                    { selector: "edge", style: { label: "data(label)", "font-size": "9px", "line-color": "#999", width: 2 } }
+                  ],
+                  layout: { name: "breadthfirst" }
+                });
+                cy.on("tap", "node", function (evt) {
+                  var url = evt.target.data("url");
+                  if (url) window.location.href = url;
+                });
+              })();
+            </script>
+            <div class="text-sm">
+              <p class="mb-1 text-xs font-semibold uppercase text-texto-suave">Lista textual equivalente (até 2 níveis)</p>
+              <ul class="space-y-1">
+                {% for item in grafo_vinculos.lista_textual %}
+                  <li>
+                    <a href="{{ item.url }}" class="font-semibold text-marca underline">{{ item.protocolo }}</a>
+                    <span class="text-xs text-texto-suave">({{ item.status }} · nível {{ item.nivel }})</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          {% if sugestoes_vinculos %}
+            <div class="border-t border-borda pt-3 space-y-2">
+              <p class="text-xs font-semibold uppercase text-texto-suave">Sugestões automáticas (últimos 90 dias)</p>
+              <ul class="space-y-2 text-sm">
+                {% for sug in sugestoes_vinculos %}
+                  <li class="flex flex-wrap items-center justify-between gap-2 rounded-componente border border-borda bg-fundo-suave px-3 py-2">
+                    <span><strong>{{ sug.manifestacao.protocolo }}</strong> — {{ sug.motivo }}</span>
+                    <form method="post">
+                      {% csrf_token %}
+                      <input type="hidden" name="operacao" value="confirmar_sugestao_vinculo">
+                      <input type="hidden" name="destino_id" value="{{ sug.manifestacao.id }}">
+                      <input type="hidden" name="tipo" value="{{ sug.tipo_sugerido }}">
+                      {% include "componentes/botao.html" with texto="Confirmar vínculo" variante="secundario" tipo="submit" %}
+                    </form>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          {% if vinculos %}
+            <ul class="mb-3 space-y-2 text-sm">
+              {% for v in vinculos %}
+                <li class="rounded-componente border border-borda bg-fundo-suave px-3 py-2">
+                  <span class="font-semibold text-texto">{{ v.relacionada.protocolo }}</span>
+                  <span class="text-xs text-texto-suave">({{ v.tipo_exibido }})</span>
+                  {% if v.justificativa %}<p class="text-xs text-texto-suave">{{ v.justificativa }}</p>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="operacao" value="vincular">
+            {% include "componentes/campo.html" with campo=form_vinculo.destino_protocolo %}
+            {% include "componentes/campo.html" with campo=form_vinculo.tipo %}
+            {% include "componentes/campo.html" with campo=form_vinculo.justificativa %}
+            {% include "componentes/botao.html" with texto="Vincular protocolo" variante="secundario" tipo="submit" %}
+          </form>
+        </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base_painel.html" %}
+{% block titulo %}Denúncias e integridade · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="mx-auto max-w-5xl space-y-6">
+  <h1 class="text-2xl font-bold text-marca-escura">Denúncias, comissão e integridade</h1>
+
+  {% if sucesso %}
+    {% include "componentes/alerta.html" with tipo="sucesso" texto=sucesso %}
+  {% endif %}
+  {% if erro %}
+    {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+  {% endif %}
+
+  <section aria-labelledby="t-ind-integridade" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+    <h2 id="t-ind-integridade" class="mb-3 text-lg font-semibold text-marca-escura">Indicadores de integridade</h2>
+    <div class="grid gap-4 sm:grid-cols-5">
+      <div class="rounded-componente border border-borda bg-fundo-suave p-3">
+        <p class="text-xs font-semibold uppercase text-texto-suave">Total</p>
+        <p class="mt-1 text-2xl font-bold text-marca-escura">{{ indicadores.total }}</p>
+      </div>
+      <div class="rounded-componente border border-borda bg-fundo-suave p-3">
+        <p class="text-xs font-semibold uppercase text-texto-suave">Procedentes</p>
+        <p class="mt-1 text-2xl font-bold text-texto">{{ indicadores.procedentes }}</p>
+      </div>
+      <div class="rounded-componente border border-borda bg-fundo-suave p-3">
+        <p class="text-xs font-semibold uppercase text-texto-suave">Improcedentes</p>
+        <p class="mt-1 text-2xl font-bold text-texto">{{ indicadores.improcedentes }}</p>
+      </div>
+      <div class="rounded-componente border border-borda bg-fundo-suave p-3">
+        <p class="text-xs font-semibold uppercase text-texto-suave">Em apuração</p>
+        <p class="mt-1 text-2xl font-bold text-texto">{{ indicadores.em_apuracao }}</p>
+      </div>
+      <div class="rounded-componente border border-borda bg-fundo-suave p-3">
+        <p class="text-xs font-semibold uppercase text-texto-suave">Tempo médio (h)</p>
+        <p class="mt-1 text-2xl font-bold text-texto">{{ indicadores.tempo_medio_horas }}</p>
+      </div>
+    </div>
+  </section>
+
+  {% if eh_ouvidoria %}
+    <section aria-labelledby="t-canal-assedio" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="t-canal-assedio" class="text-lg font-semibold text-marca-escura">Canal de assédio e discriminação</h2>
+          <p class="text-sm text-texto-suave">Ativa categorias prontas, comissão permanente e textos de proteção ao denunciante.</p>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="acao" value="ativar_canal_assedio">
+          {% include "componentes/botao.html" with texto="Ativar canal de assédio" variante="primario" tipo="submit" %}
+        </form>
+      </div>
+
+      {% if denuncias and comissoes %}
+        <form method="post" class="grid gap-3 border-t border-borda pt-4 sm:grid-cols-4">
+          {% csrf_token %}
+          <input type="hidden" name="acao" value="atribuir_comissao">
+          <div>
+            <label for="manif_den" class="mb-1 block text-xs font-semibold text-texto">Denúncia</label>
+            <select id="manif_den" name="manifestacao_id" class="w-full rounded-componente border border-borda px-2 py-2 text-sm">
+              {% for d in denuncias %}
+                <option value="{{ d.id }}">{{ d.protocolo }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="com_den" class="mb-1 block text-xs font-semibold text-texto">Comissão</label>
+            <select id="com_den" name="comissao_id" class="w-full rounded-componente border border-borda px-2 py-2 text-sm">
+              {% for c in comissoes %}
+                <option value="{{ c.id }}">{{ c.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="cat_den" class="mb-1 block text-xs font-semibold text-texto">Categoria</label>
+            <select id="cat_den" name="categoria" class="w-full rounded-componente border border-borda px-2 py-2 text-sm">
+              {% for val, label in categorias %}
+                <option value="{{ val }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="flex items-end">
+            {% include "componentes/botao.html" with texto="Atribuir à comissão" variante="secundario" tipo="submit" %}
+          </div>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <section aria-labelledby="t-apuracoes" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+    <h2 id="t-apuracoes" class="mb-4 text-lg font-semibold text-marca-escura">Apurações sigilosas autorizadas</h2>
+    {% if apuracoes %}
+      <ul class="space-y-4">
+        {% for ap in apuracoes %}
+          <li class="space-y-3 rounded-componente border border-borda bg-fundo-suave p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-semibold text-texto">
+                {{ ap.manifestacao.protocolo }} · {{ ap.get_categoria_display }} · {{ ap.comissao.nome }}
+              </p>
+              {% include "componentes/selo.html" with texto=ap.get_situacao_display tom="info" %}
+            </div>
+            {% if ap.situacao != "concluida" %}
+              <form method="post" class="space-y-2">
+                {% csrf_token %}
+                <input type="hidden" name="apuracao_id" value="{{ ap.id }}">
+                <label for="parecer-{{ ap.id }}" class="block text-xs font-semibold text-texto">Parecer conclusivo</label>
+                <textarea id="parecer-{{ ap.id }}" name="parecer_final" rows="2" class="w-full rounded-componente border border-borda px-3 py-2 text-sm"></textarea>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select name="decisao_final" class="rounded-componente border border-borda px-2 py-2 text-sm">
+                    {% for val, label in decisoes %}
+                      <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" name="acao" value="concluir" class="rounded-componente bg-marca px-3 py-2 text-sm font-semibold text-fundo">
+                    Concluir apuração
+                  </button>
+                </div>
+              </form>
+            {% else %}
+              <p class="text-sm text-texto"><strong>Decisão:</strong> {{ ap.get_decisao_final_display }} — {{ ap.parecer_final }}</p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {% include "componentes/estado_vazio.html" with titulo="Nenhuma apuração disponível" texto="Somente membros da comissão atribuída e a ouvidoria visualizam apurações." %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base_painel.html" %}
+{% block titulo %}IA de apoio · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="mx-auto max-w-5xl space-y-6">
+  <h1 class="text-2xl font-bold text-marca-escura">IA de apoio (revisão humana obrigatória)</h1>
+
+  {% if sucesso %}
+    {% include "componentes/alerta.html" with tipo="sucesso" texto=sucesso %}
+  {% endif %}
+  {% if erro %}
+    {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+  {% endif %}
+
+  <section aria-labelledby="t-gerar-ia" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+    <h2 id="t-gerar-ia" class="mb-3 text-lg font-semibold text-marca-escura">
+      Solicitar nova sugestão
+    </h2>
+    <p class="mb-4 text-sm text-texto-suave">
+      Todo texto é mascarado (CPF, CNPJ, e-mail e telefone) antes do processamento e nenhuma decisão é
+      aplicada ou enviada sem revisão do servidor.
+    </p>
+    <form method="post" class="flex flex-wrap items-end gap-3">
+      {% csrf_token %}
+      <div class="min-w-60 flex-1">
+        <label for="manifestacao_id" class="mb-1 block text-xs font-semibold text-texto">
+          Manifestação
+        </label>
+        <select
+          id="manifestacao_id"
+          name="manifestacao_id"
+          required
+          class="w-full rounded-componente border border-borda bg-fundo px-3 py-2 text-sm text-texto"
+        >
+          {% for m in manifestacoes %}
+            <option value="{{ m.id }}">{{ m.protocolo }} — {{ m.assunto.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="min-w-52">
+        <label for="acao_ia" class="mb-1 block text-xs font-semibold text-texto">Tipo de apoio</label>
+        <select
+          id="acao_ia"
+          name="acao"
+          class="w-full rounded-componente border border-borda bg-fundo px-3 py-2 text-sm text-texto"
+        >
+          <option value="gerar_resumo">Resumo (até 3 linhas)</option>
+          <option value="gerar_resposta">Sugestão de resposta</option>
+          <option value="gerar_destino">Sugestão de destino</option>
+        </select>
+      </div>
+      {% include "componentes/botao.html" with texto="Gerar sugestão" variante="primario" tipo="submit" %}
+    </form>
+  </section>
+
+  <section aria-labelledby="t-fila-ia" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+    <h2 id="t-fila-ia" class="mb-4 text-lg font-semibold text-marca-escura">Sugestões recentes</h2>
+    {% if sugestoes %}
+      <ul class="space-y-4">
+        {% for s in sugestoes %}
+          <li class="space-y-3 rounded-componente border border-borda bg-fundo-suave p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-semibold text-texto">
+                {{ s.manifestacao.protocolo }} · {{ s.get_tipo_sugestao_display }}
+              </p>
+              {% if s.decisao == "pendente" %}
+                {% include "componentes/selo.html" with texto="Pendente de revisão" tom="aviso" %}
+              {% elif s.decisao == "rejeitada" %}
+                {% include "componentes/selo.html" with texto="Rejeitada" tom="perigo" %}
+              {% else %}
+                {% include "componentes/selo.html" with texto=s.get_decisao_display tom="sucesso" %}
+              {% endif %}
+            </div>
+            <p class="whitespace-pre-line text-sm text-texto">{{ s.conteudo_sugerido }}</p>
+            {% if s.decisao == "pendente" %}
+              <form method="post" class="space-y-2">
+                {% csrf_token %}
+                <input type="hidden" name="sugestao_id" value="{{ s.id }}">
+                <label for="texto-final-{{ s.id }}" class="block text-xs font-semibold text-texto">
+                  Texto final (obrigatório ao editar)
+                </label>
+                <textarea
+                  id="texto-final-{{ s.id }}"
+                  name="texto_final"
+                  rows="3"
+                  class="w-full rounded-componente border border-borda px-3 py-2 text-sm text-texto"
+                >{{ s.conteudo_sugerido }}</textarea>
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    type="submit"
+                    name="acao"
+                    value="aceita"
+                    class="rounded-componente bg-marca px-3 py-2 text-sm font-semibold text-fundo"
+                  >
+                    Aceitar
+                  </button>
+                  <button
+                    type="submit"
+                    name="acao"
+                    value="editada"
+                    class="rounded-componente border border-marca px-3 py-2 text-sm font-semibold text-marca"
+                  >
+                    Salvar edição
+                  </button>
+                  <button
+                    type="submit"
+                    name="acao"
+                    value="rejeitada"
+                    class="rounded-componente border border-borda px-3 py-2 text-sm font-semibold text-texto"
+                  >
+                    Rejeitar
+                  </button>
+                </div>
+              </form>
+            {% elif s.revisado_por %}
+              <p class="text-xs text-texto-suave">
+                Revisado por {{ s.revisado_por.nome }} em {{ s.revisado_em|date:"d/m/Y H:i" }}.
+              </p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {% include "componentes/estado_vazio.html" with titulo="Nenhuma sugestão registrada" texto="Selecione uma manifestação acima para gerar um resumo, resposta ou destino sugerido." %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

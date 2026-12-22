@@ -1,0 +1,14 @@
+{% comment %}
+Botão da base visual.
+Uso: {% include "componentes/botao.html" with texto="Salvar" variante="primario" tipo="submit" %}
+Variantes: primario (padrão), secundario, perigo, link. Parâmetros: texto, variante, tipo, desabilitado, hx_attrs.
+{% endcomment %}
+<button type="{{ tipo|default:'button' }}"
+  class="inline-flex min-h-11 items-center justify-center gap-2 rounded-componente px-5 font-semibold transition
+  {% if variante == 'secundario' %}border-2 border-marca bg-fundo text-marca hover:bg-marca-clara
+  {% elif variante == 'perigo' %}bg-perigo text-white hover:brightness-90
+  {% elif variante == 'link' %}text-marca underline underline-offset-4 hover:text-marca-escura
+  {% else %}bg-marca text-white hover:bg-marca-escura{% endif %}
+  disabled:cursor-not-allowed disabled:opacity-50"
+  {% if desabilitado %}disabled aria-disabled="true"{% endif %}
+  {{ hx_attrs|default:'' }}>{{ texto }}</button>

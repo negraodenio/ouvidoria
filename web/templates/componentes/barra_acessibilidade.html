@@ -1,0 +1,17 @@
+{% comment %}Barra de acessibilidade: atalhos, alto contraste e tamanho da fonte (Alpine). VLibras entra na E2.{% endcomment %}
+<div class="bg-marca-escura text-sm text-white" x-data="{ contraste: false, fonte: 100 }"
+  x-init="$watch('contraste', v => document.documentElement.classList.toggle('alto-contraste', v)); $watch('fonte', v => document.documentElement.style.fontSize = v + '%')">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-1.5">
+    <nav aria-label="Atalhos" class="flex gap-4">
+      <a href="#conteudo" class="underline-offset-4 hover:underline">Ir para o conteúdo [1]</a>
+      <a href="#rodape" class="underline-offset-4 hover:underline">Ir para o rodapé [2]</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <button type="button" class="underline-offset-4 hover:underline" @click="contraste = !contraste" :aria-pressed="contraste">Alto contraste</button>
+      <span aria-hidden="true">|</span>
+      <button type="button" class="font-semibold" @click="fonte = Math.min(fonte + 10, 150)" aria-label="A+ · Aumentar fonte">A+</button>
+      <button type="button" @click="fonte = 100" aria-label="Fonte normal">A</button>
+      <button type="button" class="text-xs" @click="fonte = Math.max(fonte - 10, 80)" aria-label="A− · Diminuir fonte">A−</button>
+    </div>
+  </div>
+</div>

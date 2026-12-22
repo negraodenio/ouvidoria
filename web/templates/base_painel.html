@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block html_attrs %}{% if estilo_orgao %}style="{{ estilo_orgao }}"{% endif %}{% endblock %}
+{% block corpo %}
+<div class="flex min-h-screen">
+  <aside class="hidden w-60 shrink-0 bg-marca-escura text-white md:block">
+    <div class="flex items-center gap-3 px-5 py-5"><div class="flex h-9 w-9 items-center justify-center rounded-full bg-white font-bold text-marca-escura" aria-hidden="true">{{ orgao.sigla }}</div><p class="text-sm font-semibold leading-tight">Ouvidoria<br><span class="font-normal opacity-80">{{ orgao.nome_curto }}</span></p></div>
+    <nav aria-label="Painel" class="mt-2 text-sm">
+      {% for m in menu_painel %}<a href="{{ m.href }}" class="flex items-center justify-between px-5 py-2.5 hover:bg-white/10 {% if m.ativo %}bg-white/15 font-semibold{% endif %}"><span>{{ m.texto }}</span>{% if m.contagem %}<span class="rounded-full bg-white/20 px-2 text-xs">{{ m.contagem }}</span>{% endif %}</a>{% endfor %}
+    </nav>
+  </aside>
+  <div class="flex-1 bg-fundo-suave">
+    <header class="flex items-center justify-between border-b border-gray-200 bg-fundo px-6 py-3">
+      <p class="text-sm text-texto-suave">{{ orgao.nome }}</p>
+      <p class="text-sm"><span class="font-semibold text-texto">{{ usuario.nome }}</span> · <span class="text-texto-suave">{{ usuario.papel }}</span></p>
+    </header>
+    <main id="conteudo" class="p-6">{% block conteudo %}{% endblock %}</main>
+  </div>
+</div>
+{% endblock %}

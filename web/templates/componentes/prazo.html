@@ -1,0 +1,7 @@
+{% comment %}Prazo com semáforo. Uso: include with limite="22/12/2026" situacao="Faltam 12 dias" tom="sucesso"{% endcomment %}
+<div class="rounded-componente border border-gray-200 p-4">
+  <p class="text-xs uppercase tracking-wide text-texto-suave">Prazo legal</p>
+  <p class="mt-1 text-2xl font-semibold text-texto">{{ limite }}</p>
+  <div class="mt-2">{% include "componentes/selo.html" with texto=situacao tom=tom %}</div>
+  {% if base %}<p class="mt-2 text-xs text-texto-suave">{{ base }}</p>{% endif %}
+</div>

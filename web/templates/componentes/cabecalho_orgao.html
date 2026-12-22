@@ -1,0 +1,11 @@
+{% comment %}Cabeçalho com a marca do órgão. Uso: include with orgao=orgao (nome, sigla, subtitulo){% endcomment %}
+<header class="border-b border-gray-200 bg-fundo">
+  <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-4">
+    <div class="flex h-12 w-12 items-center justify-center rounded-full bg-marca text-lg font-bold text-white" aria-hidden="true">{{ orgao.sigla }}</div>
+    <div>
+      <p class="text-lg font-semibold leading-tight text-texto">{{ orgao.nome }}</p>
+      <p class="text-sm text-texto-suave">{{ orgao.subtitulo }}</p>
+    </div>
+    {% if menu %}<nav aria-label="Principal" class="ml-auto hidden gap-6 text-sm font-semibold text-marca md:flex">{% for m in menu %}<a href="{{ m.href }}" class="hover:underline {% if m.ativo %}underline underline-offset-8{% endif %}">{{ m.texto }}</a>{% endfor %}</nav>{% endif %}
+  </div>
+</header>

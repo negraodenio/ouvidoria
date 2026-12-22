@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Catálogo de componentes{% endblock %}
+{% block conteudo %}
+<h1 class="mb-6 text-3xl font-semibold">Catálogo de componentes</h1>
+
+<section aria-labelledby="t-botoes" class="mb-10">
+  <h2 id="t-botoes" class="mb-3 text-xl font-semibold">Botões</h2>
+  <div class="flex flex-wrap gap-3">
+    {% include "componentes/botao.html" with texto="Primário" %}
+    {% include "componentes/botao.html" with texto="Secundário" variante="secundario" %}
+    {% include "componentes/botao.html" with texto="Excluir" variante="perigo" %}
+    {% include "componentes/botao.html" with texto="Link" variante="link" %}
+    {% include "componentes/botao.html" with texto="Desabilitado" desabilitado=True %}
+  </div>
+</section>
+
+<section aria-labelledby="t-campos" class="mb-10">
+  <h2 id="t-campos" class="mb-3 text-xl font-semibold">Campos</h2>
+  {% include "componentes/campo.html" with campo=form_ok.nome %}
+  {% include "componentes/campo.html" with campo=form_erro.nome %}
+</section>
+
+<section aria-labelledby="t-alertas" class="mb-10">
+  <h2 id="t-alertas" class="mb-3 text-xl font-semibold">Alertas</h2>
+  {% include "componentes/alerta.html" with texto="Informação." %}
+  {% include "componentes/alerta.html" with tipo="sucesso" texto="Manifestação registrada." %}
+  {% include "componentes/alerta.html" with tipo="aviso" texto="Prazo vence em 5 dias." %}
+  {% include "componentes/alerta.html" with tipo="perigo" texto="Não foi possível salvar." %}
+</section>
+
+<section aria-labelledby="t-selos">
+  <h2 id="t-selos" class="mb-3 text-xl font-semibold">Selos</h2>
+  <div class="flex flex-wrap gap-2">
+    {% include "componentes/selo.html" with texto="No prazo" tom="sucesso" %}
+    {% include "componentes/selo.html" with texto="Vence em 5 dias" tom="aviso" %}
+    {% include "componentes/selo.html" with texto="Vencido" tom="perigo" %}
+    {% include "componentes/selo.html" with texto="Em análise" tom="info" %}
+    {% include "componentes/selo.html" with texto="Arquivada" %}
+  </div>
+</section>
+{% endblock %}

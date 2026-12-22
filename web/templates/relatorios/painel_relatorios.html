@@ -1,0 +1,231 @@
+{% extends "base_painel.html" %}
+{% block titulo %}Relatórios e indicadores · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="mx-auto max-w-6xl space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-marca-escura">Relatórios e indicadores</h1>
+      <p class="text-sm text-texto-suave">
+        Indicadores gerenciais da camada analítica (sem exposição de dados pessoais).
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {% if pode_exportar %}
+        <a
+          href="{% url 'api_relatorios' tipo='anual' %}?ano={{ ano_atual }}&formato=pdf"
+          data-relatorio-anual-pdf
+          class="inline-flex items-center justify-center rounded-componente bg-marca px-4 py-2 text-sm font-semibold text-white hover:bg-marca-escura focus:outline-2 focus:outline-offset-2 focus:outline-marca"
+        >
+          Relatório Anual {{ ano_atual }} (PDF)
+        </a>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="atualizar_analitico">
+        {% include "componentes/botao.html" with texto="Atualizar analítico" variante="secundario" tipo="submit" %}
+      </form>
+    </div>
+  </div>
+
+  {% if sucesso %}
+    {% include "componentes/alerta.html" with tipo="sucesso" texto=sucesso %}
+  {% endif %}
+  {% if erro %}
+    {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+  {% endif %}
+
+  <section aria-labelledby="t-kpis">
+    <h2 id="t-kpis" class="sr-only">Resumo dos indicadores</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-componente border border-borda bg-fundo p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wide text-texto-suave">Total de manifestações</p>
+        <p class="mt-1 text-2xl font-bold text-marca-escura">{{ resumo.total }}</p>
+        <p class="mt-1 text-xs text-texto-suave">{{ resumo.abertas }} em aberto · {{ resumo.respondidas }} respondidas</p>
+      </div>
+      <div class="rounded-componente border border-borda bg-fundo p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wide text-texto-suave">Dentro do prazo</p>
+        <p class="mt-1 text-2xl font-bold text-texto">{{ resumo.percentual_no_prazo }}%</p>
+        <p class="mt-1 text-xs text-texto-suave">{{ resumo.no_prazo_total }} de {{ resumo.total }} registros</p>
+      </div>
+      <div class="rounded-componente border border-borda bg-fundo p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wide text-texto-suave">Tempo médio de resposta</p>
+        <p class="mt-1 text-2xl font-bold text-texto">{{ resumo.tempo_medio_dias }} dias</p>
+        <p class="mt-1 text-xs text-texto-suave">Resolutividade operacional: {{ resumo.resolutividade_operacional_pct }}%</p>
+      </div>
+      <div class="rounded-componente border border-borda bg-fundo p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wide text-texto-suave">Satisfação e resolutividade</p>
+        <p class="mt-1 text-2xl font-bold text-texto">{{ resumo.satisfacao_media }} / 5</p>
+        <p class="mt-1 text-xs text-texto-suave">{{ resumo.avaliacoes_total }} avaliações · {{ resumo.resolutividade_pesquisa_pct }}% resolvidas</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-filtros" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+    <h2 id="t-filtros" class="mb-4 text-lg font-semibold text-marca-escura">Filtros e exportações</h2>
+    <form method="get" class="space-y-4">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% include "componentes/campo.html" with campo=form_filtro.ano %}
+        {% include "componentes/campo.html" with campo=form_filtro.data_inicio %}
+        {% include "componentes/campo.html" with campo=form_filtro.data_fim %}
+        {% include "componentes/campo.html" with campo=form_filtro.fluxo %}
+        {% include "componentes/campo.html" with campo=form_filtro.tipo %}
+        {% include "componentes/campo.html" with campo=form_filtro.canal %}
+        {% include "componentes/campo.html" with campo=form_filtro.assunto_id %}
+        {% include "componentes/campo.html" with campo=form_filtro.unidade_id %}
+        {% include "componentes/campo.html" with campo=form_filtro.bairro %}
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        {% include "componentes/botao.html" with texto="Aplicar filtros" variante="primario" tipo="submit" %}
+        {% if pode_exportar %}
+          <a href="{% url 'api_relatorios' tipo='indicadores' %}?{{ query_filtros }}&formato=csv" class="rounded-componente border border-borda px-3 py-2 text-sm font-semibold text-texto hover:bg-fundo-suave">Exportar CSV</a>
+          <a href="{% url 'api_relatorios' tipo='indicadores' %}?{{ query_filtros }}&formato=xlsx" class="rounded-componente border border-borda px-3 py-2 text-sm font-semibold text-texto hover:bg-fundo-suave">Exportar XLSX</a>
+          <a href="{% url 'api_relatorios' tipo='indicadores' %}?{{ query_filtros }}&formato=pdf" class="rounded-componente border border-borda px-3 py-2 text-sm font-semibold text-texto hover:bg-fundo-suave">Exportar PDF</a>
+          <a href="{% url 'api_relatorios' tipo='indicadores' %}?{{ query_filtros }}&formato=docx" class="rounded-componente border border-borda px-3 py-2 text-sm font-semibold text-texto hover:bg-fundo-suave">Exportar DOCX</a>
+          <a href="{% url 'api_relatorios' tipo='dados-abertos' %}?{{ query_filtros }}&formato=csv" class="rounded-componente border border-borda px-3 py-2 text-sm font-semibold text-texto hover:bg-fundo-suave">Dados abertos (CSV)</a>
+          <a href="{% url 'api_relatorios' tipo='anual' %}?ano={{ ano_atual }}&formato=docx" class="rounded-componente border border-borda px-3 py-2 text-sm font-semibold text-texto hover:bg-fundo-suave">Anual (DOCX)</a>
+        {% endif %}
+        {% if pode_auditoria %}
+          <a href="{% url 'api_relatorios' tipo='auditoria' %}?{{ query_filtros }}&formato=csv" class="rounded-componente border border-borda px-3 py-2 text-sm font-semibold text-texto hover:bg-fundo-suave">Auditoria (CSV)</a>
+          <a href="{% url 'api_relatorios' tipo='base-completa' %}?formato=zip" class="rounded-componente border border-borda px-3 py-2 text-sm font-semibold text-texto hover:bg-fundo-suave">Base completa (ZIP)</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <section aria-labelledby="t-por-tipo" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+      <h2 id="t-por-tipo" class="mb-4 text-lg font-semibold text-marca-escura">Volume por tipo de manifestação</h2>
+      {% if dados.por_tipo %}
+        <ul class="space-y-3">
+          {% for item in dados.por_tipo %}
+            <li>
+              <div class="flex justify-between text-sm font-semibold text-texto">
+                <span>{{ item.rotulo }}</span>
+                <span>{{ item.total }} ({{ item.percentual }}%)</span>
+              </div>
+              <svg viewBox="0 0 100 6" class="mt-1 h-2 w-full text-marca" role="img" aria-label="{{ item.rotulo }}: {{ item.total }}">
+                <rect x="0" y="0" width="100" height="6" rx="3" class="fill-current opacity-15"></rect>
+                <rect x="0" y="0" width="{{ item.percentual|stringformat:'g' }}" height="6" rx="3" class="fill-current"></rect>
+              </svg>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {% include "componentes/estado_vazio.html" with titulo="Sem registros" texto="Nenhuma manifestação no período selecionado." %}
+      {% endif %}
+    </section>
+
+    <section aria-labelledby="t-por-canal" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+      <h2 id="t-por-canal" class="mb-4 text-lg font-semibold text-marca-escura">Volume por canal de entrada</h2>
+      {% if dados.por_canal %}
+        <ul class="space-y-3">
+          {% for item in dados.por_canal %}
+            <li>
+              <div class="flex justify-between text-sm font-semibold text-texto">
+                <span>{{ item.rotulo }}</span>
+                <span>{{ item.total }} ({{ item.percentual }}%)</span>
+              </div>
+              <svg viewBox="0 0 100 6" class="mt-1 h-2 w-full text-marca-escura" role="img" aria-label="{{ item.rotulo }}: {{ item.total }}">
+                <rect x="0" y="0" width="100" height="6" rx="3" class="fill-current opacity-15"></rect>
+                <rect x="0" y="0" width="{{ item.percentual|stringformat:'g' }}" height="6" rx="3" class="fill-current"></rect>
+              </svg>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {% include "componentes/estado_vazio.html" with titulo="Sem registros" texto="Nenhum canal contabilizado neste período." %}
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-3">
+    <section aria-labelledby="t-por-assunto" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+      <h2 id="t-por-assunto" class="mb-3 text-base font-semibold text-marca-escura">Por assunto</h2>
+      <ul class="space-y-2 text-sm">
+        {% for item in dados.por_assunto %}
+          <li class="flex justify-between gap-2 border-b border-gray-100 pb-1">
+            <span>{{ item.rotulo }}</span>
+            <span class="font-semibold">{{ item.total }}</span>
+          </li>
+        {% empty %}
+          <li class="text-texto-suave">Sem dados no recorte.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section aria-labelledby="t-por-setor" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+      <h2 id="t-por-setor" class="mb-3 text-base font-semibold text-marca-escura">Por setor / unidade</h2>
+      <ul class="space-y-2 text-sm">
+        {% for item in dados.por_setor %}
+          <li class="flex justify-between gap-2 border-b border-gray-100 pb-1">
+            <span>{{ item.rotulo }}</span>
+            <span class="font-semibold">{{ item.total }}</span>
+          </li>
+        {% empty %}
+          <li class="text-texto-suave">Sem dados no recorte.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section aria-labelledby="t-por-bairro" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+      <h2 id="t-por-bairro" class="mb-3 text-base font-semibold text-marca-escura">Por bairro</h2>
+      <ul class="space-y-2 text-sm">
+        {% for item in dados.por_bairro %}
+          <li class="flex justify-between gap-2 border-b border-gray-100 pb-1">
+            <span>{{ item.rotulo }}</span>
+            <span class="font-semibold">{{ item.total }}</span>
+          </li>
+        {% empty %}
+          <li class="text-texto-suave">Sem dados no recorte.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <section aria-labelledby="t-integridade" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+    <h2 id="t-integridade" class="mb-3 text-lg font-semibold text-marca-escura">Indicadores de integridade (denúncias)</h2>
+    <div class="grid gap-4 sm:grid-cols-4">
+      <div><p class="text-xs text-texto-suave">Total de denúncias</p><p class="text-xl font-bold">{{ integridade.total_denuncias }}</p></div>
+      <div><p class="text-xs text-texto-suave">Em apuração</p><p class="text-xl font-bold">{{ integridade.em_apuracao }}</p></div>
+      <div><p class="text-xs text-texto-suave">Concluídas</p><p class="text-xl font-bold">{{ integridade.concluidas }}</p></div>
+      <div><p class="text-xs text-texto-suave">Dentro do prazo</p><p class="text-xl font-bold">{{ integridade.no_prazo_pct }}%</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-paineis-salvos" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+    <h2 id="t-paineis-salvos" class="mb-4 text-lg font-semibold text-marca-escura">Painéis salvos do órgão</h2>
+    <form method="post" class="mb-6 space-y-4" data-form-painel-salvo novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="salvar_painel">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {% include "componentes/campo.html" with campo=form_painel.nome %}
+        {% include "componentes/campo.html" with campo=form_painel.tipo %}
+        {% include "componentes/campo.html" with campo=form_painel.canal %}
+        {% include "componentes/campo.html" with campo=form_painel.periodo_dias %}
+      </div>
+      {% include "componentes/botao.html" with texto="Salvar painel" variante="secundario" tipo="submit" %}
+    </form>
+
+    {% if paineis_salvos %}
+      <ul class="space-y-2">
+        {% for ps in paineis_salvos %}
+          <li class="flex flex-wrap items-center justify-between gap-3 rounded-componente border border-borda bg-fundo-suave px-4 py-3 text-sm">
+            <div>
+              <a href="?painel_id={{ ps.id }}" class="font-semibold text-marca hover:underline">{{ ps.nome }}</a>
+              <span class="ml-2 text-xs text-texto-suave">Janela: {{ ps.periodo_dias }} dias</span>
+            </div>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="acao" value="excluir_painel">
+              <input type="hidden" name="painel_id" value="{{ ps.id }}">
+              {% include "componentes/botao.html" with texto="Excluir" variante="perigo" tipo="submit" %}
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {% include "componentes/estado_vazio.html" with titulo="Nenhum painel salvo" texto="Salve acima um recorte de filtros frequente para reutilização rápida." %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

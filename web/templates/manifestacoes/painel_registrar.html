@@ -1,0 +1,74 @@
+{% extends "base_painel.html" %}
+{% block titulo %}Atendimento interno · {{ orgao.nome }}{% endblock %}
+{% block conteudo %}
+<div class="mx-auto max-w-3xl space-y-6">
+  <h1 class="text-2xl font-bold text-marca-escura">Registrar atendimento presencial ou telefônico</h1>
+
+  {% if erro %}
+    {% include "componentes/alerta.html" with tipo="perigo" texto=erro %}
+  {% endif %}
+
+  <section
+    aria-labelledby="t-busca-solicitante"
+    class="rounded-componente border border-borda bg-fundo p-5 shadow-sm"
+    x-data="{
+      termo: '',
+      resultados: [],
+      async buscar() {
+        if (this.termo.trim().length < 2) { this.resultados = []; return; }
+        const resp = await fetch('/api/solicitantes/buscar?q=' + encodeURIComponent(this.termo));
+        if (resp.ok) { const d = await resp.json(); this.resultados = d.resultados || []; }
+      },
+      selecionar(item) {
+        document.getElementById('id_nome').value = item.nome || '';
+        document.getElementById('id_email').value = item.email || '';
+      }
+    }"
+  >
+    <h2 id="t-busca-solicitante" class="mb-2 text-base font-semibold text-marca-escura">Localizar solicitante já cadastrado</h2>
+    <label for="busca_sol" class="mb-1 block text-sm font-medium text-texto">Nome, CPF, CNPJ ou telefone</label>
+    <input
+      id="busca_sol"
+      type="text"
+      x-model="termo"
+      @input.debounce.300ms="buscar()"
+      placeholder="Digite para sugerir cadastro existente"
+      class="w-full rounded-componente border border-borda bg-fundo px-3 py-2 text-sm text-texto"
+    >
+    <ul x-show="resultados.length" x-cloak class="mt-2 divide-y divide-borda rounded-componente border border-borda">
+      <template x-for="item in resultados" :key="item.id">
+        <li class="flex items-center justify-between px-3 py-2 text-sm">
+          <span><strong x-text="item.nome"></strong> (<span x-text="item.total_manifestacoes"></span> registro(s))</span>
+          <button type="button" @click="selecionar(item)" class="text-xs font-semibold text-marca underline">
+            Usar cadastro
+          </button>
+        </li>
+      </template>
+    </ul>
+  </section>
+
+  <section aria-labelledby="t-form-interno" class="rounded-componente border border-borda bg-fundo p-6 shadow-sm">
+    <h2 id="t-form-interno" class="mb-4 text-lg font-semibold text-marca-escura">Dados do atendimento</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "componentes/campo.html" with campo=form.canal %}
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {% include "componentes/campo.html" with campo=form.tipo %}
+        {% include "componentes/campo.html" with campo=form.assunto %}
+      </div>
+      {% include "componentes/campo.html" with campo=form.identificacao %}
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {% include "componentes/campo.html" with campo=form.nome %}
+        {% include "componentes/campo.html" with campo=form.cpf %}
+        {% include "componentes/campo.html" with campo=form.email %}
+        {% include "componentes/campo.html" with campo=form.telefone %}
+      </div>
+      {% include "componentes/campo.html" with campo=form.aceite_lgpd %}
+      {% include "componentes/campo.html" with campo=form.descricao %}
+      <div class="mt-4">
+        {% include "componentes/botao.html" with texto="Registrar manifestação" variante="primario" tipo="submit" %}
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

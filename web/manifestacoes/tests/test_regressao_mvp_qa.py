@@ -112,3 +112,18 @@ def test_linha_tempo_formata_horario_local_brasilia(client):
     assert "22/12/2026 16:16" in html
     assert "22/12 16:16" in html
     assert "19:16" not in html
+
+
+@pytest.mark.django_db
+def test_prazo_recurso_lai_prorroga_feriado_2027():
+    """Ponto 4 MVP QA: prazo de recurso LAI que cai em 01/01/2027 passa para 04/01/2027."""
+    from datetime import date
+
+    from manifestacoes.servicos_prazos import calcular_data_prazo
+    from nucleo.models import Orgao
+
+    call_command("seed_desenvolvimento")
+    orgao = Orgao.todos_orgaos.get(slug="prefeitura-modelo-a")
+
+    limite = calcular_data_prazo(orgao, date(2026, 12, 22), 10)
+    assert limite == date(2027, 1, 4)

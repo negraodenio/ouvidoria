@@ -97,16 +97,25 @@ class Command(BaseCommand):
         end_a = buscar_ou_criar_endereco("01001000", cliente_cep=_stub_cep_seed)
         end_b = buscar_ou_criar_endereco("12245000", cliente_cep=_stub_cep_seed)
 
-        Feriado.todos_orgaos.get_or_create(
-            orgao=None,
-            data=date(2026, 9, 7),
-            defaults={"descricao": "Independência do Brasil"},
-        )
-        Feriado.todos_orgaos.get_or_create(
-            orgao=None,
-            data=date(2026, 11, 15),
-            defaults={"descricao": "Proclamação da República"},
-        )
+        feriados_nacionais = [
+            (date(2026, 9, 7), "Independência do Brasil"),
+            (date(2026, 11, 15), "Proclamação da República"),
+            (date(2027, 1, 1), "Confraternização Universal"),
+            (date(2027, 4, 21), "Tiradentes"),
+            (date(2027, 5, 1), "Dia do Trabalho"),
+            (date(2027, 9, 7), "Independência do Brasil"),
+            (date(2027, 10, 12), "Nossa Senhora Aparecida"),
+            (date(2027, 11, 2), "Finados"),
+            (date(2027, 11, 15), "Proclamação da República"),
+            (date(2027, 11, 20), "Dia da Consciência Negra"),
+            (date(2027, 12, 25), "Natal"),
+        ]
+        for data_feriado, descricao in feriados_nacionais:
+            Feriado.todos_orgaos.get_or_create(
+                orgao=None,
+                data=data_feriado,
+                defaults={"descricao": descricao},
+            )
 
         orgao_a, _ = Orgao.todos_orgaos.get_or_create(
             slug="prefeitura-modelo-a",

@@ -62,6 +62,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "nucleo.middleware.SegurancaHeadersEAdminMiddleware",
     "nucleo.middleware.OrgaoMiddleware",
     "nucleo.middleware.InatividadeMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -92,7 +93,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=60,
+        conn_max_age=0 if os.environ.get("VERCEL") else 60,
         conn_health_checks=True,
     )
 }
@@ -113,8 +114,30 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 _MANIFEST_ESTATICO = STATIC_ROOT / "staticfiles.json"
+
+
+def _configurar_storage_padrao() -> dict:
+    """Retorna o backend S3/Supabase Storage quando STORAGE_BUCKET_NAME está definido."""
+    bucket = env("STORAGE_BUCKET_NAME", default="").strip()
+    if bucket:
+        return {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "bucket_name": bucket,
+                "endpoint_url": env("STORAGE_ENDPOINT_URL", default=None) or None,
+                "region_name": env("STORAGE_REGION_NAME", default="sa-east-1"),
+                "access_key": env("STORAGE_ACCESS_KEY_ID", default=None) or None,
+                "secret_key": env("STORAGE_SECRET_ACCESS_KEY", default=None) or None,
+                "default_acl": None,
+                "querystring_auth": True,
+                "querystring_expire": 900,
+            },
+        }
+    return {"BACKEND": "django.core.files.storage.FileSystemStorage"}
+
+
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},  # Supabase Storage (S3) na E2
+    "default": _configurar_storage_padrao(),
     "staticfiles": {
         "BACKEND": (
             "whitenoise.storage.CompressedManifestStaticFilesStorage"

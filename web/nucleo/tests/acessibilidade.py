@@ -15,10 +15,12 @@ def auditar_axe(url: str) -> dict:
 
     with sync_playwright() as p:
         navegador = p.chromium.launch(headless=True)
+        contexto = navegador.new_context(bypass_csp=True)
         try:
-            pagina = navegador.new_page()
+            pagina = contexto.new_page()
             pagina.goto(url, wait_until="networkidle")
             pagina.add_script_tag(path=str(AXE_SCRIPT_PATH))
             return pagina.evaluate("async () => await axe.run()")
         finally:
+            contexto.close()
             navegador.close()

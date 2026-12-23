@@ -1,11 +1,15 @@
 import ipaddress
+import os
 
+from django.conf import settings
 from django.contrib.auth import logout
+from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
 from django.utils import timezone
 
 from nucleo.contexto import contexto_requisicao
 from nucleo.models import OrgaoConfiguracao
+from nucleo.servicos_acesso import usuario_possui_totp_confirmado
 
 
 def extrair_ip_cliente(request) -> str | None:
@@ -18,6 +22,47 @@ def extrair_ip_cliente(request) -> str | None:
         return str(ipaddress.ip_address(candidato))
     except ValueError:
         return None
+
+
+class SegurancaHeadersEAdminMiddleware:
+    """Aplica CSP e Permissions-Policy nas respostas e protege /admin/ com 2FA em produção."""
+
+    CSP_PADRAO = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob:; "
+        "font-src 'self' data:; "
+        "connect-src 'self'; "
+        "frame-ancestors 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'"
+    )
+    PERMISSIONS_POLICY_PADRAO = "geolocation=(self), microphone=(self), camera=(), payment=()"
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.path.startswith("/admin/"):
+            if os.environ.get("ADMIN_ENABLED", "1").strip() == "0":
+                return HttpResponseForbidden("Painel administrativo desabilitado neste ambiente.")
+            if (
+                not settings.DEBUG
+                and hasattr(request, "user")
+                and request.user.is_authenticated
+                and not request.session.get("totp_verificado")
+            ):
+                if usuario_possui_totp_confirmado(request.user):
+                    request.session["totp_pendente_user_id"] = request.user.id
+                    return redirect("totp_verificar")
+                request.session["totp_configurar_user_id"] = request.user.id
+                return redirect("totp_configurar")
+
+        response = self.get_response(request)
+        response.setdefault("Content-Security-Policy", self.CSP_PADRAO)
+        response.setdefault("Permissions-Policy", self.PERMISSIONS_POLICY_PADRAO)
+        return response
 
 
 class OrgaoMiddleware:

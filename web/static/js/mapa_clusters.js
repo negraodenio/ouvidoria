@@ -1,0 +1,36 @@
+(function () {
+  var el = document.getElementById("dados-mapa-geo");
+  var svg = document.getElementById("svg-mapa-clusters");
+  if (!el || !svg) return;
+  var dados = JSON.parse(el.textContent);
+  var clusters = dados.clusters || [];
+  if (!clusters.length) return;
+  var lats = clusters.map(function (c) { return c.lat; });
+  var lngs = clusters.map(function (c) { return c.lng; });
+  var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+  var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
+  var spanLat = (maxLat - minLat) || 0.01, spanLng = (maxLng - minLng) || 0.01;
+  var ns = "http://www.w3.org/2000/svg";
+  clusters.forEach(function (c) {
+    var cx = 50 + ((c.lng - minLng) / spanLng) * 500;
+    var cy = 180 - ((c.lat - minLat) / spanLat) * 140;
+    var r = Math.min(42, 14 + c.total * 4);
+    var cor = c.intensidade === "alta" ? "#e52207" : (c.intensidade === "media" ? "#ffcd07" : "#155bcb");
+    var circle = document.createElementNS(ns, "circle");
+    circle.setAttribute("cx", cx);
+    circle.setAttribute("cy", cy);
+    circle.setAttribute("r", r);
+    circle.setAttribute("fill", cor);
+    circle.setAttribute("fill-opacity", "0.65");
+    svg.appendChild(circle);
+    var txt = document.createElementNS(ns, "text");
+    txt.setAttribute("x", cx);
+    txt.setAttribute("y", cy + 4);
+    txt.setAttribute("text-anchor", "middle");
+    txt.setAttribute("font-size", "12");
+    txt.setAttribute("font-weight", "bold");
+    txt.setAttribute("fill", "#1b1b1b");
+    txt.textContent = String(c.total);
+    svg.appendChild(txt);
+  });
+})();

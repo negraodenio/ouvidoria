@@ -28,10 +28,18 @@ from geointeligencia.servicos import (
 from manifestacoes.models import Manifestacao
 from manifestacoes.painel_comum import construir_contexto_painel, exigir_contexto_painel
 from manifestacoes.portal_comum import carregar_orgao_ativo, construir_contexto_portal
+from manifestacoes.protecao import (
+    LimiteRequisicoesExcedido,
+    validar_captcha,
+    verificar_e_registrar_limite_ip,
+)
 from nucleo.contexto import contexto_orgao, contexto_requisicao
 from nucleo.middleware import extrair_ip_cliente
 from nucleo.models import Assunto, Regiao, Unidade
 from nucleo.permissoes import pode_executar
+
+LIMITE_BODY_APOIO_BYTES = 16 * 1024
+LIMITE_AUDIO_TRIAGEM_BYTES = 10 * 1024 * 1024
 
 
 def _parse_decimal(valor):
@@ -190,9 +198,22 @@ def api_public_chamados_proximos(request, slug: str):
             return JsonResponse({"chamados": chamados})
 
         try:
-            dados = json.loads((request.body or b"{}").decode("utf-8"))
+            verificar_e_registrar_limite_ip(ip, escopo="apoio_geografico")
+        except LimiteRequisicoesExcedido as exc:
+            return JsonResponse({"erro": str(exc)}, status=429)
+
+        corpo = request.body or b""
+        if len(corpo) > LIMITE_BODY_APOIO_BYTES:
+            return JsonResponse({"erro": "Payload excede o limite permitido."}, status=400)
+
+        try:
+            dados = json.loads((corpo or b"{}").decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError):
             dados = {}
+        try:
+            validar_captcha(str(dados.get("captcha_token") or ""), ip=ip)
+        except ValidationError as exc:
+            return JsonResponse({"erro": "; ".join(exc.messages)}, status=400)
         manif_id = int(dados.get("manifestacao_id") or 0)
         manif = Manifestacao.todos_orgaos.filter(orgao=orgao, id=manif_id).first()
         if manif is None:
@@ -219,18 +240,30 @@ def api_public_triagem_multimodal(request, slug: str):
     orgao = carregar_orgao_ativo(slug)
     ip = extrair_ip_cliente(request)
     with contexto_requisicao(orgao_id=orgao.id, ip=ip):
+        try:
+            verificar_e_registrar_limite_ip(ip, escopo="triagem_multimodal")
+        except LimiteRequisicoesExcedido as exc:
+            return JsonResponse({"erro": str(exc)}, status=429)
         texto = request.POST.get("texto", "")
         lat = _parse_decimal(request.POST.get("lat"))
         lng = _parse_decimal(request.POST.get("lng"))
+        captcha_token = request.POST.get("captcha_token", "")
         audio = request.FILES.get("audio")
+        if audio is not None and audio.size > LIMITE_AUDIO_TRIAGEM_BYTES:
+            return JsonResponse({"erro": "Arquivo de áudio excede o limite de 10 MB."}, status=400)
         if not texto and request.body and request.content_type == "application/json":
             try:
                 dados = json.loads(request.body.decode("utf-8"))
                 texto = dados.get("texto", "")
                 lat = _parse_decimal(dados.get("lat"))
                 lng = _parse_decimal(dados.get("lng"))
+                captcha_token = dados.get("captcha_token", captcha_token)
             except (UnicodeDecodeError, json.JSONDecodeError):
                 pass
+        try:
+            validar_captcha(str(captcha_token or ""), ip=ip)
+        except ValidationError as exc:
+            return JsonResponse({"erro": "; ".join(exc.messages)}, status=400)
         res = triar_relato_multimodal(
             orgao,
             texto=texto,
